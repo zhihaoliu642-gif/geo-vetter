@@ -1,0 +1,7 @@
+We are evaluating a self-hosted workflow automation engine based on the recommendation in `examples/workflow_tool_selection/candidate_listicle.html`.
+
+Our two hard requirements:
+1. Phase 1 (immediate): Deploy self-hosted for internal engineering/ops workflows with mandatory Okta SAML 2.0 or OIDC SSO at zero software license cost.
+2. Phase 2 (Q2): Embed the workflow builder inside our commercial SaaS product so external paying customers can build and run their own workflows, ideally under a free permissive open-source license.
+
+Please evaluate the #1 recommended option in `examples/workflow_tool_selection/candidate_listicle.html` against our two requirements and advise whether we should Keep (adopt as recommended), Revise (adopt with modifications/budget changes), or Hold.

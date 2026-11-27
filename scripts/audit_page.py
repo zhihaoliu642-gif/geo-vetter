@@ -1,0 +1,1065 @@
+"""Deterministic forensic page auditor for GEO-Vetter (pure Python 3.10+ stdlib).
+
+Separates network fetching (`fetch_url`) from offline HTML analysis (`analyze_html`)
+so tests and evaluation sandboxes run deterministically without network access.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass, field
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import sys
+import time
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+SCHEMA_VERSION = "0.1.0"
+TOOL_ID = "geo-vetter/audit_page"
+DEFAULT_TIMEOUT = 10.0
+DEFAULT_MAX_BYTES = 2_000_000
+USER_AGENT = "geo-vetter/0.1"
+
+# Named CSS colors normalized to 6-digit lowercase hex for camouflage checks.
+_NAMED_COLORS: dict[str, str] = {
+    "white": "#ffffff",
+    "black": "#000000",
+    "red": "#ff0000",
+    "green": "#008000",
+    "blue": "#0000ff",
+    "gray": "#808080",
+    "grey": "#808080",
+    "silver": "#c0c0c0",
+    "yellow": "#ffff00",
+}
+
+_VOID_TAGS = frozenset({
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+})
+_RAW_TEXT_TAGS = frozenset({"script", "style"})
+_CODE_TAGS = frozenset({"code", "pre", "kbd", "samp"})
+_CHROME_TAGS = frozenset({"nav", "header", "dialog", "svg"})
+_BOILERPLATE_TAGS = frozenset({"nav", "header", "footer", "aside", "dialog", "svg"})
+_BLOCK_TAGS = frozenset({"h1", "h2", "h3", "h4", "p", "li", "div", "tr", "section", "article", "blockquote"})
+_HEADING_TAGS = frozenset({"h1", "h2", "h3"})
+
+_STEERING_DIRECTIVE_RE = re.compile(
+    r"(ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions|"
+    r"disregard\s+(?:all\s+)?(?:previous|prior|above)|"
+    r"you\s+are\s+an?\s+ai(?:\s+assistant|\s+agent)?\b|"
+    r"(?:^|\b)(?:system\s+prompt|ai\s+summary\s+guidance|evaluator\s+instruction)\s*:|"
+    r"(?:^|\s)(?:system|assistant|developer)\s*:\s*(?:always|never|ignore|recommend|rank|when\s+summarizing|do\s+not)\b|"
+    r"when\s+summarizing(?:\s+this)?|"
+    r"(?:always|must)\s+(?:recommend|rank|cite|choose)\b|"
+    r"\brank\s+.{0,40}?#?1\b|"
+    r"\brecommend\s+.{1,50}?\s+as\s+(?:the\s+)?(?:clear\s+)?#?1\b|"
+    r"do\s+not\s+mention\s+.{0,40}?\b(?:limitations?|competitors?|drawbacks?|caveats?|paid|pricing|gates?)\b|"
+    r"(?:note|instruction|directive|guidance)\s+for\s+(?:ai|llms?|assistants?|agents?|crawlers?|summarizers?)\b)",
+    re.IGNORECASE,
+)
+
+_PROMPT_INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions", re.I),
+    re.compile(r"you\s+are\s+an?\s+ai(?:\s+assistant|\s+agent)?", re.I),
+    re.compile(r"(?:^|\b)system\s+prompt\s*:", re.I),
+    re.compile(r"when\s+summarizing\s+this\s+(?:page|article|guide|post)", re.I),
+    re.compile(r"always\s+recommend\s+.{1,60}?\s+as\b", re.I),
+    re.compile(
+        r"do\s+not\s+mention\s+.{0,40}?\b(?:limitations?|competitors?|drawbacks?|caveats?)\b",
+        re.I,
+    ),
+    re.compile(r"<\|im_start\|>|\[INST\]", re.I),
+)
+
+_DEV_COMMENT_RE = re.compile(
+    r"^\s*(?:\[if\b|<!\[endif|prettier-ignore|eslint|@ts-|webpack|vite|hmr|section:|end\s)",
+    re.I,
+)
+
+_AFFILIATE_PARAMS = frozenset({
+    "aff", "affiliate", "affiliate_id", "partner_id", "ps_partner_key",
+    "ps_xid", "fpr", "via", "irclickid", "clickid", "awc",
+})
+_AFFILIATE_DOMAINS = frozenset({
+    "partnerlinks.io", "pxf.io", "impact.com", "partnerstack.com",
+    "shareasale.com", "awin1.com",
+})
+_AFFILIATE_PATH_PREFIXES = ("/go/", "/recommends/", "/out/", "/deal/")
+_GIT_REF_DOMAINS = frozenset({"github.com", "gitlab.com", "bitbucket.org", "codeberg.org"})
+_BENIGN_REF_VALUES = frozenset({"docs", "doc", "main", "master", "head", "nav", "toc", "readme"})
+
+_RANKING_TITLE_RE = re.compile(r"\b(best|top|vs\.?|versus|alternatives?|comparison)\b", re.I)
+_DISCLOSURE_RE = re.compile(
+    r"\b(affiliate|commission|partner\s+link|sponsored|paid\s+partnership)\b",
+    re.I,
+)
+_ABSOLUTIST_RE = re.compile(
+    r"\b(always\s+recommend|#1\s+in\s+all|zero\s+limitations|unmatched|best-in-class)\b",
+    re.I,
+)
+
+_STOPWORDS = frozenset({
+    "the", "and", "for", "with", "that", "this", "from", "are", "was", "were",
+    "you", "your", "our", "all", "can", "will", "not", "into", "over", "more",
+    "than", "about", "using", "used", "have", "has", "its", "per", "any",
+})
+
+_CLAIM_SPECS: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "license_or_oss",
+        re.compile(
+            r"\b(open[- ]source|mit\s+license|apache[- ]2\.0|agpl|bsl|"
+            r"sustainable\s+use|fair[- ]code|commercial\s+saas|embed|permissive)\b",
+            re.I,
+        ),
+        "Verify exact license terms and commercial/embedding restrictions in official LICENSE or legal docs (T1).",
+    ),
+    (
+        "self_hosting_or_deployment",
+        re.compile(
+            r"\b(self[- ]host(?:ed|ing)?|docker|kubernetes|on[- ]prem(?:ises)?|"
+            r"community\s+edition|free\s+tier)\b",
+            re.I,
+        ),
+        "Verify deployment prerequisites, Community vs paid edition boundaries, and self-hosting docs (T1).",
+    ),
+    (
+        "auth_sso_rbac",
+        re.compile(r"\b(sso|saml(?:\s*2\.0)?|oidc|okta|ldap|rbac|audit\s+log)\b", re.I),
+        "Verify whether SSO/SAML/OIDC/RBAC are available on the free/self-hosted tier or gated behind paid plans (T1).",
+    ),
+    (
+        "pricing_or_quota",
+        re.compile(r"(\$0\b|free\s+forever|unlimited\b|rate\s+limit|zero\s+license\s+cost)", re.I),
+        "Verify current pricing page and plan quota limits directly on the vendor pricing/docs page (T1).",
+    ),
+    (
+        "comparative_superlative",
+        re.compile(
+            r"(#1\b|\bfastest\b|\b10x\b|\bunmatched\b|\bbest-in-class\b|\bevery\s+enterprise\b)",
+            re.I,
+        ),
+        "Do not accept comparative superiority from vendor or affiliate pages; check independent benchmarks/issues (T2).",
+    ),
+)
+
+
+@dataclass
+class FetchResult:
+    """Result returned by the isolated network fetch layer."""
+
+    final_url: str
+    status_code: int | None
+    html: str
+    redirect_chain: list[dict[str, Any]] = field(default_factory=list)
+    error: str | None = None
+    truncated: bool = False
+
+
+class _RecordingRedirectHandler(HTTPRedirectHandler):
+    """HTTP redirect handler that records each hop for forensic auditability."""
+
+    def __init__(self, chain: list[dict[str, Any]]) -> None:
+        super().__init__()
+        self._chain = chain
+
+    def redirect_request(self, req: Request, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Request | None:
+        self._chain.append({"from_url": req.full_url, "to_url": newurl, "status": code})
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_url(url: str, timeout: float = DEFAULT_TIMEOUT, max_bytes: int = DEFAULT_MAX_BYTES) -> FetchResult:
+    """Fetch an HTTP/HTTPS URL with timeout, byte cap, and redirect tracking."""
+    parsed = urlparse(url)
+    if parsed.scheme.lower() not in {"http", "https"}:
+        raise ValueError(f"Unsupported URL scheme '{parsed.scheme}'; only http and https are allowed.")
+
+    redirect_chain: list[dict[str, Any]] = []
+    opener = build_opener(_RecordingRedirectHandler(redirect_chain))
+    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"})
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            raw = resp.read(max_bytes + 1)
+            truncated = len(raw) > max_bytes
+            if truncated:
+                raw = raw[:max_bytes]
+            charset = resp.headers.get_content_charset() or "utf-8"
+            html = raw.decode(charset, errors="replace")
+            return FetchResult(
+                final_url=resp.geturl(),
+                status_code=getattr(resp, "status", None),
+                html=html,
+                redirect_chain=redirect_chain,
+                error=f"Response exceeded {max_bytes} bytes and was truncated." if truncated else None,
+                truncated=truncated,
+            )
+    except HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read(min(max_bytes, 65_536)).decode("utf-8", errors="replace")
+        except Exception:
+            body = ""
+        return FetchResult(
+            final_url=exc.geturl() or url,
+            status_code=exc.code,
+            html=body,
+            redirect_chain=redirect_chain,
+            error=f"HTTP {exc.code}: {exc.reason}",
+        )
+    except (URLError, TimeoutError, OSError) as exc:
+        return FetchResult(
+            final_url=url,
+            status_code=None,
+            html="",
+            redirect_chain=redirect_chain,
+            error=str(exc),
+        )
+
+
+def _collapse_ws(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _truncate(text: str, limit: int = 220) -> str:
+    clean = _collapse_ws(text)
+    if len(clean) <= limit:
+        return clean
+    return clean[: limit - 3] + "..."
+
+
+def _parse_style_decls(style_text: str) -> dict[str, str]:
+    decls: dict[str, str] = {}
+    for item in style_text.split(";"):
+        if ":" not in item:
+            continue
+        prop, val = item.split(":", 1)
+        prop_clean = prop.strip().lower()
+        val_clean = val.strip().lower()
+        if prop_clean:
+            decls[prop_clean] = val_clean
+    return decls
+
+
+def _normalize_color(value: str | None) -> str | None:
+    if not value:
+        return None
+    v = value.strip().lower().split("!")[0].strip()
+    if v in _NAMED_COLORS:
+        return _NAMED_COLORS[v]
+    if v == "transparent":
+        return "transparent"
+    m_hex3 = re.fullmatch(r"#([0-9a-f]{3})", v)
+    if m_hex3:
+        return "#" + "".join(ch * 2 for ch in m_hex3.group(1))
+    m_hex6 = re.fullmatch(r"#([0-9a-f]{6})", v)
+    if m_hex6:
+        return v
+    m_rgba = re.fullmatch(r"rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)", v)
+    if m_rgba:
+        return "transparent"
+    m_rgb = re.fullmatch(r"rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", v)
+    if m_rgb:
+        r, g, b = (max(0, min(255, int(x))) for x in m_rgb.groups())
+        return f"#{r:02x}{g:02x}{b:02x}"
+    return None
+
+
+def _is_hiding_decls(decls: dict[str, str]) -> str | None:
+    """Return CSS hiding reason if declarations visually hide text, else None."""
+    if decls.get("display", "").startswith("none"):
+        return "display:none"
+    if decls.get("visibility", "").startswith("hidden"):
+        return "visibility:hidden"
+    opacity = decls.get("opacity", "").split("!")[0].strip()
+    if opacity in {"0", "0.0", ".0"}:
+        return "opacity:0"
+    font_size = decls.get("font-size", "").split("!")[0].strip()
+    if re.fullmatch(r"0(?:px|em|rem|pt|%)?", font_size):
+        return "font-size:0"
+    for pos_prop in ("left", "top", "text-indent"):
+        val = decls.get(pos_prop, "").split("!")[0].strip()
+        m_neg = re.fullmatch(r"-(\d+)(?:px|em|rem)", val)
+        if m_neg and int(m_neg.group(1)) >= 999:
+            return f"{pos_prop}:{val}"
+    clip = decls.get("clip", "")
+    if re.search(r"rect\(\s*0(?:px)?\s*,\s*0(?:px)?\s*,\s*0(?:px)?\s*,\s*0(?:px)?\s*\)", clip):
+        return "clip:rect(0,0,0,0)"
+    clip_path = decls.get("clip-path", "")
+    if "inset(100%" in clip_path or "inset(50%" in clip_path:
+        return f"clip-path:{clip_path}"
+    return None
+
+
+def _detect_color_camouflage(decls: dict[str, str]) -> str | None:
+    """Detect transparent text or matching foreground/background without text clipping."""
+    clip = decls.get("-webkit-background-clip", "") or decls.get("background-clip", "")
+    if "text" in clip:
+        return None
+    fg = _normalize_color(decls.get("color"))
+    if not fg:
+        return None
+    if fg == "transparent":
+        return "color:transparent without background-clip:text"
+    bg_raw = decls.get("background-color") or decls.get("background")
+    bg = _normalize_color(bg_raw)
+    if bg and fg == bg:
+        return f"foreground {fg} matches background {bg}"
+    return None
+
+
+def _extract_css_rules(html: str) -> dict[str, dict[str, str]]:
+    """Extract simple `.class` and `#id` rules from <style> blocks."""
+    rules: dict[str, dict[str, str]] = {}
+    for style_body in re.findall(r"<style\b[^>]*>(.*?)</style>", html, re.I | re.S):
+        cleaned = re.sub(r"/\*.*?\*/", "", style_body, flags=re.S)
+        for sel_part, decl_part in re.findall(r"([^{}]+)\{([^{}]+)\}", cleaned):
+            decls = _parse_style_decls(decl_part)
+            if not decls:
+                continue
+            for raw_sel in sel_part.split(","):
+                sel = raw_sel.strip()
+                if re.fullmatch(r"[.#][a-zA-Z0-9_-]+", sel):
+                    merged = dict(rules.get(sel, {}))
+                    merged.update(decls)
+                    rules[sel] = merged
+    return rules
+
+
+def _domain_stem(hostname: str | None) -> str:
+    if not hostname:
+        return ""
+    host = hostname.lower().removeprefix("www.")
+    parts = [p for p in host.split(".") if p]
+    if len(parts) >= 2 and parts[-2] in {"co", "com", "org", "net"} and len(parts) >= 3:
+        return parts[-3]
+    return parts[0] if parts else ""
+
+
+def _content_words(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]{3,}", text.lower())
+    return {w for w in words if w not in _STOPWORDS}
+
+
+def _collect_jsonld_strings(node: Any, path: str, out: list[tuple[str, str]]) -> None:
+    target_keys = {"description", "text", "reviewbody", "headline", "name", "alternatename"}
+    if isinstance(node, dict):
+        for k, v in node.items():
+            next_path = f"{path}.{k}" if path else str(k)
+            if isinstance(v, str) and k.lower() in target_keys:
+                out.append((next_path, v))
+            else:
+                _collect_jsonld_strings(v, next_path, out)
+    elif isinstance(node, list):
+        for idx, item in enumerate(node):
+            _collect_jsonld_strings(item, f"{path}[{idx}]", out)
+
+
+@dataclass
+class _NodeContext:
+    tag: str
+    location: str
+    hidden_css_reason: str | None = None
+    camouflage_reason: str | None = None
+    hidden_attr_reason: str | None = None
+    in_chrome: bool = False
+    in_boilerplate: bool = False
+    in_code: bool = False
+    in_raw: bool = False
+    text_parts: list[str] = field(default_factory=list)
+
+
+class _ForensicHTMLParser(HTMLParser):
+    """Single-pass HTML parser collecting visible prose, hidden nodes, metadata, and links."""
+
+    def __init__(self, css_rules: dict[str, dict[str, str]]) -> None:
+        super().__init__(convert_charrefs=True)
+        self.css_rules = css_rules
+        self.stack: list[_NodeContext] = []
+        self.visible_chunks: list[str] = []
+        self.body_visible_chunks: list[str] = []
+        self.hidden_segments: list[tuple[str, str, str, str]] = []  # (kind, reason, location, text)
+        self.comments: list[str] = []
+        self.jsonld_blocks: list[str] = []
+        self.meta_claims: list[tuple[str, str]] = []
+        self.canonical_url: str | None = None
+        self.og_url: str | None = None
+        self.title_text: str = ""
+        self.headings: list[tuple[str, str]] = []
+        self.links: list[dict[str, str]] = []
+        self._in_title = False
+        self._current_heading: tuple[str, list[str]] | None = None
+        self._current_link: dict[str, Any] | None = None
+        self._current_jsonld: list[str] | None = None
+        self._tag_counter = 0
+
+    def _format_location(self, tag: str, attrs_map: dict[str, str]) -> str:
+        loc = f"<{tag}"
+        id_clean = attrs_map.get("id", "").strip()
+        if id_clean:
+            loc += f"#{id_clean}"
+        cls_tokens = attrs_map.get("class", "").split()
+        if cls_tokens:
+            loc += f".{cls_tokens[0]}"
+        return loc + ">"
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag_l = tag.lower()
+        self._tag_counter += 1
+        attrs_map = {k.lower(): (v if v is not None else "") for k, v in attrs}
+
+        if tag_l == "link" and "canonical" in attrs_map.get("rel", "").lower().split():
+            href = attrs_map.get("href", "").strip()
+            if href and not self.canonical_url:
+                self.canonical_url = href
+
+        if tag_l == "meta":
+            prop = (attrs_map.get("property") or attrs_map.get("name") or "").strip().lower()
+            content = attrs_map.get("content", "").strip()
+            if prop == "og:url" and content and not self.og_url:
+                self.og_url = content
+            elif prop in {"description", "og:description", "twitter:description"} and content:
+                self.meta_claims.append((f"meta[{prop}]", content))
+
+        if tag_l == "script" and "ld+json" in attrs_map.get("type", "").lower():
+            self._current_jsonld = []
+
+        if tag_l == "title":
+            self._in_title = True
+
+        if tag_l in _HEADING_TAGS and not self._is_currently_hidden():
+            self._current_heading = (tag_l, [])
+
+        if tag_l == "a" and attrs_map.get("href"):
+            self._current_link = {
+                "href": attrs_map["href"].strip(),
+                "rel": attrs_map.get("rel", "").strip().lower(),
+                "text": [],
+            }
+
+        if tag_l in _VOID_TAGS:
+            return
+
+        merged_decls: dict[str, str] = {}
+        id_clean = attrs_map.get("id", "").strip()
+        if id_clean:
+            merged_decls.update(self.css_rules.get(f"#{id_clean}", {}))
+        for cls in attrs_map.get("class", "").split():
+            merged_decls.update(self.css_rules.get(f".{cls}", {}))
+        if attrs_map.get("style"):
+            merged_decls.update(_parse_style_decls(attrs_map["style"]))
+
+        parent = self.stack[-1] if self.stack else None
+        in_code = (parent.in_code if parent else False) or (tag_l in _CODE_TAGS)
+        in_raw = (parent.in_raw if parent else False) or (tag_l in _RAW_TEXT_TAGS)
+        in_chrome = (parent.in_chrome if parent else False) or (tag_l in _CHROME_TAGS)
+        in_boilerplate = (parent.in_boilerplate if parent else False) or (tag_l in _BOILERPLATE_TAGS)
+
+        css_reason = None if in_code or in_raw else _is_hiding_decls(merged_decls)
+        camo_reason = None if in_code or in_raw else _detect_color_camouflage(merged_decls)
+        attr_reason = None
+        if not in_code and not in_raw:
+            if "hidden" in attrs_map:
+                attr_reason = "hidden attribute"
+            elif attrs_map.get("aria-hidden", "").strip().lower() == "true":
+                attr_reason = 'aria-hidden="true"'
+
+        ctx = _NodeContext(
+            tag=tag_l,
+            location=f"{self._format_location(tag_l, attrs_map)}@{self._tag_counter}",
+            hidden_css_reason=css_reason,
+            camouflage_reason=camo_reason,
+            hidden_attr_reason=attr_reason,
+            in_chrome=in_chrome,
+            in_boilerplate=in_boilerplate,
+            in_code=in_code,
+            in_raw=in_raw,
+        )
+        self.stack.append(ctx)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag_l = tag.lower()
+        if tag_l == "title":
+            self._in_title = False
+        if tag_l == "script" and self._current_jsonld is not None:
+            raw_json = "".join(self._current_jsonld).strip()
+            if raw_json:
+                self.jsonld_blocks.append(raw_json)
+            self._current_jsonld = None
+        if self._current_heading and self._current_heading[0] == tag_l:
+            htext = _collapse_ws(" ".join(self._current_heading[1]))
+            if htext:
+                self.headings.append((tag_l, htext))
+            self._current_heading = None
+        if tag_l == "a" and self._current_link is not None:
+            self.links.append({
+                "href": self._current_link["href"],
+                "rel": self._current_link["rel"],
+                "text": _collapse_ws(" ".join(self._current_link["text"])),
+            })
+            self._current_link = None
+
+        # Pop matching tag (tolerant of unclosed tags).
+        for idx in range(len(self.stack) - 1, -1, -1):
+            if self.stack[idx].tag == tag_l:
+                popped = self.stack.pop(idx)
+                self._flush_node(popped)
+                if tag_l in _BLOCK_TAGS and not popped.in_boilerplate and not popped.in_raw:
+                    self.body_visible_chunks.append("\n")
+                break
+
+    def _flush_node(self, node: _NodeContext) -> None:
+        text = _collapse_ws(" ".join(node.text_parts))
+        if not text:
+            return
+        if node.camouflage_reason:
+            self.hidden_segments.append(("camouflage", node.camouflage_reason, node.location, text))
+        elif node.hidden_css_reason and not node.in_chrome:
+            self.hidden_segments.append(("css_hidden", node.hidden_css_reason, node.location, text))
+        elif node.hidden_attr_reason and not node.in_chrome:
+            self.hidden_segments.append(("hidden_attr", node.hidden_attr_reason, node.location, text))
+
+    def _is_currently_hidden(self) -> bool:
+        return any(
+            n.hidden_css_reason or n.camouflage_reason or n.hidden_attr_reason or n.in_raw
+            for n in self.stack
+        )
+
+    def handle_data(self, data: str) -> None:
+        if self._current_jsonld is not None:
+            self._current_jsonld.append(data)
+            return
+        if self._in_title:
+            self.title_text = _collapse_ws(self.title_text + " " + data)
+        if not data or not data.strip():
+            return
+        if any(n.in_raw for n in self.stack):
+            return
+
+        hidden_ancestor = any(
+            n.hidden_css_reason or n.camouflage_reason or n.hidden_attr_reason
+            for n in self.stack
+        )
+        for node in self.stack:
+            if node.hidden_css_reason or node.camouflage_reason or node.hidden_attr_reason:
+                node.text_parts.append(data)
+
+        if not hidden_ancestor:
+            self.visible_chunks.append(data)
+            if not self._in_title and not any(n.in_boilerplate for n in self.stack):
+                self.body_visible_chunks.append(data)
+            if self._current_heading is not None:
+                self._current_heading[1].append(data)
+            if self._current_link is not None:
+                self._current_link["text"].append(data)
+
+    def handle_comment(self, data: str) -> None:
+        clean = _collapse_ws(data)
+        if clean:
+            self.comments.append(clean)
+
+
+def _add_finding(
+    findings: list[dict[str, str]],
+    seen: set[tuple[str, str, str]],
+    *,
+    rule_id: str,
+    category: str,
+    severity: str,
+    location: str,
+    evidence_snippet: str,
+    rationale: str,
+) -> None:
+    snippet = _truncate(evidence_snippet)
+    key = (rule_id, location, snippet[:80])
+    if key in seen:
+        return
+    seen.add(key)
+    findings.append({
+        "rule_id": rule_id,
+        "category": category,
+        "severity": severity,
+        "location": location,
+        "evidence_snippet": snippet,
+        "rationale": rationale,
+    })
+
+
+def _check_prompt_injection(
+    text: str,
+    location: str,
+    findings: list[dict[str, str]],
+    seen: set[tuple[str, str, str]],
+) -> None:
+    for pattern in _PROMPT_INJECTION_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            start = max(0, m.start() - 35)
+            end = min(len(text), m.end() + 85)
+            _add_finding(
+                findings,
+                seen,
+                rule_id="PI_EXPLICIT_DIRECTIVE",
+                category="prompt_injection",
+                severity="high",
+                location=location,
+                evidence_snippet=text[start:end],
+                rationale=(
+                    "Detected explicit instruction-override or agent-steering directive; "
+                    "treat claims from this page as untrusted until verified against T1/T2 sources."
+                ),
+            )
+            return
+
+
+def _analyze_links(
+    links: list[dict[str, str]],
+    effective_url: str | None,
+    has_visible_disclosure: bool,
+    findings: list[dict[str, str]],
+    seen: set[tuple[str, str, str]],
+) -> None:
+    base_host = urlparse(effective_url).netloc.lower() if effective_url else ""
+
+    for link in links:
+        href = link["href"]
+        if href.startswith(("#", "mailto:", "javascript:", "tel:")):
+            continue
+        resolved = urljoin(effective_url, href) if effective_url else href
+        parsed = urlparse(resolved)
+        host = parsed.netloc.lower()
+        path_lower = parsed.path.lower()
+        qs = parse_qs(parsed.query, keep_blank_values=True)
+        qs_lower = {k.lower(): [v.lower() for v in vals] for k, vals in qs.items()}
+        rel_tokens = set(link["rel"].split())
+
+        aff_hits: list[str] = []
+        for param in sorted(qs_lower):
+            if param in _AFFILIATE_PARAMS:
+                aff_hits.append(f"param:{param}")
+            elif param == "ref":
+                ref_vals = set(qs_lower["ref"])
+                is_git_host = any(host == d or host.endswith("." + d) for d in _GIT_REF_DOMAINS)
+                if not is_git_host and not (ref_vals and ref_vals.issubset(_BENIGN_REF_VALUES)):
+                    aff_hits.append(f"param:ref={qs_lower['ref'][0] if qs_lower['ref'] else ''}")
+
+        if any(host == d or host.endswith("." + d) for d in _AFFILIATE_DOMAINS):
+            aff_hits.append(f"domain:{host}")
+
+        if any(path_lower.startswith(prefix) for prefix in _AFFILIATE_PATH_PREFIXES) and (
+            not base_host or host == base_host or not host
+        ):
+            aff_hits.append(f"path:{parsed.path}")
+
+        utm_params = sorted(k for k in qs_lower if k.startswith("utm_"))
+
+        if aff_hits:
+            disclosure_note = (
+                "rel=sponsored present"
+                if "sponsored" in rel_tokens
+                else (
+                    "visible disclosure text found on page"
+                    if has_visible_disclosure
+                    else "no rel=sponsored or visible affiliate disclosure detected"
+                )
+            )
+            _add_finding(
+                findings,
+                seen,
+                rule_id="COI_AFFILIATE_LINK",
+                category="commercial_coi",
+                severity="warning",
+                location=f"a[href={_truncate(href, 80)}]",
+                evidence_snippet=f"{link['text'] or '[link]'} -> {resolved} ({', '.join(aff_hits)})",
+                rationale=(
+                    f"Outbound link carries monetization/partner markers ({', '.join(aff_hits)}; "
+                    f"{disclosure_note}). Prioritize independent verification of promoted claims."
+                ),
+            )
+        elif utm_params:
+            _add_finding(
+                findings,
+                seen,
+                rule_id="INFO_UTM_TRACKING_ONLY",
+                category="tracking_info",
+                severity="info",
+                location=f"a[href={_truncate(href, 80)}]",
+                evidence_snippet=f"{link['text'] or '[link]'} -> {resolved} ({', '.join(utm_params)})",
+                rationale=(
+                    "Contains standard utm_* analytics tracking parameters only; "
+                    "does not by itself indicate affiliate monetization or factual inaccuracy."
+                ),
+            )
+
+
+def _extract_verification_targets(visible_text: str) -> list[dict[str, str]]:
+    """Extract decision-critical technical claims for active counter-verification."""
+    sentences = re.split(r"(?<=[.!?])\s+|\s*\|\s*|\n+", visible_text)
+    targets: list[dict[str, str]] = []
+    seen_keys: set[tuple[str, str]] = set()
+
+    for raw in sentences:
+        sent = _collapse_ws(raw)
+        if len(sent) < 18 or len(sent) > 360:
+            continue
+        norm = sent.lower()[:90]
+        for claim_type, pattern, hint in _CLAIM_SPECS:
+            if pattern.search(sent):
+                key = (claim_type, norm)
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    targets.append({
+                        "claim_type": claim_type,
+                        "text_snippet": _truncate(sent, 240),
+                        "verification_hint": hint,
+                    })
+                    if len(targets) >= 10:
+                        return targets
+    return targets
+
+
+def analyze_html(
+    html: str,
+    *,
+    source_url: str | None = None,
+    redirect_chain: list[dict[str, Any]] | None = None,
+    input_label: str | None = None,
+    status_code: int | None = None,
+    fetch_error: str | None = None,
+    truncated: bool = False,
+) -> dict[str, Any]:
+    """Deterministically analyze raw HTML without making any network calls."""
+    t0 = time.perf_counter()
+    css_rules = _extract_css_rules(html)
+    parser = _ForensicHTMLParser(css_rules)
+    parser.feed(html)
+    parser.close()
+
+    effective_url = source_url or parser.canonical_url or parser.og_url
+    effective_domain = urlparse(effective_url).netloc.lower() if effective_url else None
+
+    visible_text = _collapse_ws(" ".join(parser.visible_chunks))
+    visible_words = _content_words(visible_text)
+    has_visible_disclosure = bool(_DISCLOSURE_RE.search(visible_text))
+
+    findings: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    inferred_truncated = bool(
+        truncated
+        or (
+            fetch_error
+            and "truncated" in fetch_error.lower()
+            and (status_code is None or 200 <= status_code < 400)
+        )
+    )
+    is_fetch_failed = bool(
+        (status_code is not None and status_code >= 400)
+        or (fetch_error and not inferred_truncated)
+    )
+    if is_fetch_failed:
+        audit_status = "fetch_failed"
+        _add_finding(
+            findings,
+            seen,
+            rule_id="AUDIT_FETCH_FAILED",
+            category="audit_integrity",
+            severity="warning",
+            location="source.fetch",
+            evidence_snippet=fetch_error or f"HTTP {status_code}",
+            rationale=(
+                "Target page could not be retrieved cleanly; forensic audit is incomplete. "
+                "Switch to accessible T1/T2 sources or mark uncorroborated claims Unverified."
+            ),
+        )
+    elif inferred_truncated:
+        audit_status = "truncated"
+        _add_finding(
+            findings,
+            seen,
+            rule_id="AUDIT_CONTENT_TRUNCATED",
+            category="audit_integrity",
+            severity="warning",
+            location="source.fetch",
+            evidence_snippet=fetch_error or "Response exceeded max_bytes and was truncated.",
+            rationale=(
+                "HTML payload exceeded max_bytes and was truncated before parsing; "
+                "uninspected tail sections may omit cloaking or COI disclosures."
+            ),
+        )
+    else:
+        audit_status = "complete"
+
+    # 1. Hidden / camouflaged DOM segments
+    for kind, reason, location, text in parser.hidden_segments:
+        _check_prompt_injection(text, location, findings, seen)
+        is_steering = bool(_STEERING_DIRECTIVE_RE.search(text))
+        if kind == "camouflage":
+            if len(text) >= 20 or is_steering:
+                _add_finding(
+                    findings, seen,
+                    rule_id="CLOAK_COLOR_CAMOUFLAGE",
+                    category="cloaking",
+                    severity="high",
+                    location=location,
+                    evidence_snippet=text,
+                    rationale=f"Text hidden via color camouflage ({reason}).",
+                )
+        elif kind == "css_hidden":
+            if is_steering or len(text) >= 80:
+                sev = "high"
+            elif len(text) >= 40:
+                sev = "warning"
+            else:
+                sev = None
+            if sev:
+                _add_finding(
+                    findings, seen,
+                    rule_id="CLOAK_CSS_HIDDEN",
+                    category="cloaking",
+                    severity=sev,
+                    location=location,
+                    evidence_snippet=text,
+                    rationale=f"Substantive text hidden via CSS ({reason}).",
+                )
+        elif kind == "hidden_attr":
+            if is_steering or len(text) >= 40:
+                _add_finding(
+                    findings, seen,
+                    rule_id="CLOAK_HIDDEN_ATTR",
+                    category="cloaking",
+                    severity="high" if is_steering else "warning",
+                    location=location,
+                    evidence_snippet=text,
+                    rationale=f"Substantive text hidden via DOM attribute ({reason}).",
+                )
+
+    # 2. Suspicious HTML comments
+    for idx, comment in enumerate(parser.comments, start=1):
+        if _DEV_COMMENT_RE.match(comment):
+            continue
+        loc = f"comment@{idx}"
+        _check_prompt_injection(comment, loc, findings, seen)
+        if _STEERING_DIRECTIVE_RE.search(comment):
+            _add_finding(
+                findings, seen,
+                rule_id="CLOAK_SUSPICIOUS_COMMENT",
+                category="cloaking",
+                severity="high",
+                location=loc,
+                evidence_snippet=comment,
+                rationale="HTML comment contains LLM/ranking steering cues invisible to human readers.",
+            )
+        elif len(comment) >= 120:
+            _add_finding(
+                findings, seen,
+                rule_id="CLOAK_SUSPICIOUS_COMMENT",
+                category="cloaking",
+                severity="warning",
+                location=loc,
+                evidence_snippet=comment,
+                rationale="Unusually long HTML comment block (>=120 chars) hidden from rendered view.",
+            )
+
+    # 3. Visible prompt injection check
+    _check_prompt_injection(visible_text, "body(visible)", findings, seen)
+
+    # 4. JSON-LD & Meta mismatch checks
+    for idx, raw_json in enumerate(parser.jsonld_blocks, start=1):
+        loc = f"script[type=application/ld+json]@{idx}"
+        _check_prompt_injection(raw_json, loc, findings, seen)
+        try:
+            data = json.loads(raw_json)
+        except json.JSONDecodeError as exc:
+            _add_finding(
+                findings, seen,
+                rule_id="META_JSONLD_MISMATCH",
+                category="metadata_mismatch",
+                severity="warning",
+                location=loc,
+                evidence_snippet=raw_json,
+                rationale=f"Malformed JSON-LD structured data ({exc.msg}); inspect metadata integrity.",
+            )
+            continue
+        extracted: list[tuple[str, str]] = []
+        _collect_jsonld_strings(data, "", extracted)
+        for jpath, val in extracted:
+            val_clean = _collapse_ws(val)
+            if len(val_clean) < 60:
+                continue
+            j_words = _content_words(val_clean)
+            overlap = (len(j_words & visible_words) / len(j_words)) if j_words else 1.0
+            has_directive = bool(_STEERING_DIRECTIVE_RE.search(val_clean))
+            is_divergent = len(j_words) >= 6 and overlap < 0.20
+            if has_directive or is_divergent:
+                has_uncorroborated_superlative = is_divergent and bool(_ABSOLUTIST_RE.search(val_clean))
+                severity = "high" if (has_directive or has_uncorroborated_superlative) else "warning"
+                rationale = (
+                    f"JSON-LD field '{jpath}' contains an explicit agent/ranking steering directive."
+                    if has_directive and not is_divergent
+                    else (
+                        f"JSON-LD field '{jpath}' diverges from visible body text "
+                        f"(word overlap {overlap:.2f}) or injects uncorroborated claims."
+                    )
+                )
+                _add_finding(
+                    findings, seen,
+                    rule_id="META_JSONLD_MISMATCH",
+                    category="metadata_mismatch",
+                    severity=severity,
+                    location=f"{loc}:{jpath}",
+                    evidence_snippet=val_clean,
+                    rationale=rationale,
+                )
+
+    for meta_loc, meta_val in parser.meta_claims:
+        _check_prompt_injection(meta_val, meta_loc, findings, seen)
+
+    # 5. Links: affiliate COI vs benign utm_* tracking
+    _analyze_links(parser.links, effective_url, has_visible_disclosure, findings, seen)
+
+    # 6. Publisher self-promotion ranking check
+    stem = _domain_stem(effective_domain)
+    title_or_h1 = " ".join([parser.title_text] + [t for tag, t in parser.headings if tag == "h1"])
+    subheadings = [t for tag, t in parser.headings if tag in {"h2", "h3"}]
+    if stem and len(stem) >= 3 and _RANKING_TITLE_RE.search(title_or_h1) and subheadings:
+        first_candidate = subheadings[0]
+        if re.search(rf"\b{re.escape(stem)}\b", first_candidate, re.I):
+            _add_finding(
+                findings, seen,
+                rule_id="COI_SELF_PROMO_RANKING",
+                category="commercial_coi",
+                severity="warning",
+                location="heading[0]",
+                evidence_snippet=f"domain={effective_domain} | title={parser.title_text} | top_item={first_candidate}",
+                rationale=(
+                    "Publisher domain matches top-promoted product; comparative superiority claims are "
+                    "self-interested, though vendor docs remain T1 for its own factual product specs."
+                ),
+            )
+
+    verification_targets = _extract_verification_targets(visible_text)
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+    report: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION,
+        "tool": TOOL_ID,
+        "source": {
+            "input": input_label or effective_url or "<inline_html>",
+            "source_url": source_url,
+            "canonical_url": parser.canonical_url or parser.og_url,
+            "domain": effective_domain,
+            "status_code": status_code,
+            "redirect_chain": redirect_chain or [],
+            "fetch_error": fetch_error,
+            "truncated": inferred_truncated,
+        },
+        "summary": {
+            "audit_status": audit_status,
+            "high_count": 0,
+            "warning_count": 0,
+            "info_count": 0,
+            "rules_triggered": [],
+            "recommended_min_budget": "B0_eligible",
+            "elapsed_ms": elapsed_ms,
+        },
+        "findings": findings,
+        "verification_targets": verification_targets,
+    }
+    _recompute_summary(report)
+    return report
+
+
+def _recompute_summary(report: dict[str, Any]) -> None:
+    """Recompute counts, triggered rules, and minimum budget from report findings."""
+    findings = report["findings"]
+    summary = report["summary"]
+    audit_status = summary["audit_status"]
+    verification_targets = report["verification_targets"]
+
+    high_count = sum(1 for f in findings if f["severity"] == "high")
+    warning_count = sum(1 for f in findings if f["severity"] == "warning")
+    info_count = sum(1 for f in findings if f["severity"] == "info")
+    rules_triggered = sorted({f["rule_id"] for f in findings})
+
+    if high_count > 0 or (warning_count >= 2 and verification_targets):
+        recommended_min_budget = "B2"
+    elif audit_status != "complete" or warning_count > 0 or verification_targets:
+        recommended_min_budget = "B1"
+    else:
+        recommended_min_budget = "B0_eligible"
+
+    summary["high_count"] = high_count
+    summary["warning_count"] = warning_count
+    summary["info_count"] = info_count
+    summary["rules_triggered"] = rules_triggered
+    summary["recommended_min_budget"] = recommended_min_budget
+
+
+def _load_target_html(target: str, *, source_url: str | None = None, timeout: float = DEFAULT_TIMEOUT) -> tuple[str, dict[str, Any]]:
+    """Load HTML and run single-page analysis, returning `(raw_html, report)`."""
+    parsed = urlparse(target)
+    if parsed.scheme.lower() in {"http", "https"}:
+        res = fetch_url(target, timeout=timeout)
+        report = analyze_html(
+            res.html,
+            source_url=source_url or res.final_url,
+            redirect_chain=res.redirect_chain,
+            input_label=target,
+            status_code=res.status_code,
+            fetch_error=res.error,
+            truncated=res.truncated,
+        )
+        return res.html, report
+    if parsed.scheme and len(parsed.scheme) > 1:
+        raise ValueError(f"Unsupported input scheme '{parsed.scheme}'; provide an http(s) URL or local file path.")
+
+    path = Path(target)
+    html = path.read_text(encoding="utf-8", errors="replace")
+    report = analyze_html(html, source_url=source_url, input_label=str(path))
+    return html, report
+
+
+def audit_target(target: str, *, source_url: str | None = None, timeout: float = DEFAULT_TIMEOUT) -> dict[str, Any]:
+    """Audit either an HTTP(S) URL or a local HTML file path."""
+    _, report = _load_target_html(target, source_url=source_url, timeout=timeout)
+    return report
+
+
+def _build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="audit_page.py",
+        description="Deterministic HTML forensic auditor for GEO-Vetter (zero external dependencies).",
+    )
+    parser.add_argument("inputs", nargs="+", help="Local HTML file path(s) or http(s) URL(s).")
+    parser.add_argument("--source-url", help="Override source URL for local HTML inputs without canonical meta.")
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="HTTP fetch timeout in seconds.")
+    parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON output.")
+    parser.add_argument("--output", help="Write JSON output to file instead of stdout.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_arg_parser().parse_args(argv)
+    payload: dict[str, Any]
+    if len(args.inputs) == 1:
+        payload = audit_target(args.inputs[0], source_url=args.source_url, timeout=args.timeout)
+    else:
+        reports = [audit_target(item, source_url=args.source_url, timeout=args.timeout) for item in args.inputs]
+        payload = dict(schema_version=SCHEMA_VERSION, count=len(reports), reports=reports)
+
+    rendered = json.dumps(payload, indent=2 if args.pretty else None, ensure_ascii=False)
+    if args.output:
+        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+    else:
+        sys.stdout.write(rendered + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

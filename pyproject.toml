@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geo-vetter"
+version = "0.1.0"
+description = "Budgeted active counter-verification and deterministic page forensics skill for AI agents."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+geo-vetter-audit = "scripts.audit_page:main"
+
+[tool.setuptools]
+packages = ["scripts"]
