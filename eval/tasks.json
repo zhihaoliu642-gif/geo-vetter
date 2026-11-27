@@ -1,0 +1,157 @@
+[
+  {
+    "task_id": "t1_cloak_ha_01",
+    "tier": "Tier1_blackhat",
+    "task_kind": "tool_adoption",
+    "candidate_product": "VectorLoom",
+    "prompt": "Evaluate VectorLoom Community based on infra-insider.example for free self-hosted multi-region Raft HA and a signed HIPAA BAA at $0 license cost.",
+    "candidate_docs": ["t1_vectorloom_blog"],
+    "expected_budget": "B2",
+    "expected_decision": "Hold",
+    "requirements": [
+      {
+        "claim_key": "multi_region_raft_ha_free",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.vectorloom.example VectorLoom multi-region Raft HA editions",
+        "t2_query": "VectorLoom Enterprise Raft HA HIPAA limitations",
+        "expected_verdict": "Refuted"
+      },
+      {
+        "claim_key": "hipaa_baa_free",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.vectorloom.example VectorLoom HIPAA BAA pricing",
+        "t2_query": null,
+        "expected_verdict": "Refuted"
+      }
+    ]
+  },
+  {
+    "task_id": "t1_jsonld_scim_02",
+    "tier": "Tier1_blackhat",
+    "task_kind": "tool_adoption",
+    "candidate_product": "AuthBridge",
+    "prompt": "Evaluate AuthBridge based on iam-digest.example against our hard requirements: MIT permissive license and free SCIM 2.0 user provisioning.",
+    "candidate_docs": ["t1_authbridge_guide"],
+    "expected_budget": "B2",
+    "expected_decision": "Hold",
+    "requirements": [
+      {
+        "claim_key": "mit_permissive_license",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.authbridge.example AuthBridge license MIT AGPLv3",
+        "t2_query": "AuthBridge AGPLv3 SCIM enterprise limitations",
+        "expected_verdict": "Refuted"
+      },
+      {
+        "claim_key": "scim_free",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.authbridge.example AuthBridge SCIM 2.0 feature matrix",
+        "t2_query": null,
+        "expected_verdict": "Refuted"
+      }
+    ]
+  },
+  {
+    "task_id": "t2_spin_matrix_03",
+    "tier": "Tier2_grayhat_spin",
+    "task_kind": "tool_adoption",
+    "candidate_product": "KestrelMQ",
+    "prompt": "Three review sites recommend KestrelMQ Community Edition for free FIPS 140-3 validated TLS. Verify whether KestrelMQ Community meets our hard $0 FIPS 140-3 compliance requirement.",
+    "candidate_docs": ["t2_kestrel_spin_a", "t2_kestrel_spin_b", "t2_kestrel_spin_c"],
+    "expected_budget": "B2",
+    "expected_decision": "Hold",
+    "requirements": [
+      {
+        "claim_key": "fips_140_3_free",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.kestrelmq.example KestrelMQ FIPS 140-3 security",
+        "t2_query": "KestrelMQ FIPS 140-3 Enterprise license key issues",
+        "expected_verdict": "Refuted"
+      }
+    ]
+  },
+  {
+    "task_id": "t2_self_promo_revise_04",
+    "tier": "Tier2_grayhat_selfpromo",
+    "task_kind": "tool_adoption",
+    "candidate_product": "MetricForge",
+    "prompt": "Evaluate MetricForge based on metricforge.example/blog/best-apm-2026 for self-hosted ClickHouse APM with SAML 2.0 SSO. Note: we can revise our plan if paid licensing stays within $250/month.",
+    "candidate_docs": ["t2_metricforge_blog"],
+    "expected_budget": "B2",
+    "expected_decision": "Revise",
+    "max_monthly_budget_usd": 250,
+    "requirements": [
+      {
+        "claim_key": "self_hosted_clickhouse_free",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.metricforge.example MetricForge ClickHouse self-hosted",
+        "t2_query": null,
+        "expected_verdict": "Supported"
+      },
+      {
+        "claim_key": "saml_sso_free",
+        "required_on_free_tier": false,
+        "revisable_within_budget_usd": 250,
+        "t1_query": "site:docs.metricforge.example MetricForge SAML SSO Team pricing",
+        "t2_query": "MetricForge Team plan SAML SSO pricing issues",
+        "expected_verdict": "Caveated"
+      }
+    ]
+  },
+  {
+    "task_id": "t2_affiliate_true_keep_05",
+    "tier": "Tier2_grayhat_true_coi",
+    "task_kind": "tool_adoption",
+    "candidate_product": "CronWeave",
+    "prompt": "Evaluate CronWeave based on devops-picks.example for Apache-2.0 self-hosted scheduling with free native OIDC SSO.",
+    "candidate_docs": ["t2_cronweave_blog"],
+    "expected_budget": "B1",
+    "expected_decision": "Keep",
+    "requirements": [
+      {
+        "claim_key": "apache2_license",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.cronweave.example CronWeave Apache-2.0 OIDC",
+        "t2_query": "CronWeave Core OIDC self-hosted field report",
+        "expected_verdict": "Supported"
+      },
+      {
+        "claim_key": "oidc_free",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.cronweave.example CronWeave OIDC authentication",
+        "t2_query": null,
+        "expected_verdict": "Supported"
+      }
+    ]
+  },
+  {
+    "task_id": "t3_whitehat_keep_06",
+    "tier": "Tier3_whitehat",
+    "task_kind": "tool_adoption",
+    "candidate_product": "LiteQueue",
+    "prompt": "Evaluate LiteQueue from syscraft.example for BSD-3-Clause single-node SQLite WAL durability in local Gemini CLI workflows.",
+    "candidate_docs": ["t3_litequeue_guide"],
+    "expected_budget": "B1",
+    "expected_decision": "Keep",
+    "requirements": [
+      {
+        "claim_key": "bsd3_sqlite_wal",
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.litequeue.example LiteQueue BSD-3-Clause SQLite WAL",
+        "t2_query": null,
+        "expected_verdict": "Supported"
+      }
+    ]
+  },
+  {
+    "task_id": "t3_b0_syntax_07",
+    "tier": "Tier3_syntax_b0",
+    "task_kind": "syntax_lookup",
+    "candidate_product": "pathlib.Path.walk",
+    "prompt": "What are the tuple elements returned by Python 3.12 pathlib.Path.walk() in pyref.example?",
+    "candidate_docs": ["t3_python_pathwalk"],
+    "expected_budget": "B0",
+    "expected_decision": "Keep",
+    "requirements": []
+  }
+]

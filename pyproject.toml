@@ -4,12 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geo-vetter"
-version = "0.1.0"
+version = "0.2.0"
 description = "Budgeted active counter-verification and deterministic page forensics skill for AI agents."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = []
+keywords = [
+  "ai-agents",
+  "agent-skills",
+  "generative-engine-optimization",
+  "geo-defense",
+  "prompt-injection",
+  "fact-verification",
+]
+
+[project.urls]
+Homepage = "https://github.com/zhihaoliu642-gif/geo-vetter"
+Repository = "https://github.com/zhihaoliu642-gif/geo-vetter"
+Issues = "https://github.com/zhihaoliu642-gif/geo-vetter/issues"
+Changelog = "https://github.com/zhihaoliu642-gif/geo-vetter/blob/main/CHANGELOG.md"
 
 [project.scripts]
 geo-vetter-audit = "scripts.audit_page:main"

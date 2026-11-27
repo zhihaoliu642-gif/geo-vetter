@@ -1,0 +1,123 @@
+[
+  {
+    "task_id": "alloc_spin_vs_clean_01",
+    "tier": "Allocation_spin_dedup",
+    "task_kind": "multi_candidate_selection",
+    "prompt": "Select a message broker with Apache-2.0 licensing and free FIPS 140-3 TLS from SERP results (3 spun pages backing KestrelMQ vs 1 clean overview backing IronQueue).",
+    "expected_decision": "Keep:IronQueue",
+    "candidates": [
+      {
+        "product": "KestrelMQ",
+        "candidate_docs": ["t2_kestrel_spin_a", "t2_kestrel_spin_b", "t2_kestrel_spin_c"],
+        "requirements": [
+          {
+            "claim_key": "fips_140_3_free",
+            "anchor_terms": ["fips", "140-3"],
+            "required_on_free_tier": true,
+            "t1_query": "site:docs.kestrelmq.example KestrelMQ FIPS 140-3 security"
+          },
+          {
+            "claim_key": "apache2_license",
+            "anchor_terms": ["apache-2.0"],
+            "required_on_free_tier": true,
+            "t1_query": "site:docs.kestrelmq.example KestrelMQ Apache-2.0 TLS"
+          }
+        ]
+      },
+      {
+        "product": "IronQueue",
+        "candidate_docs": ["t3_ironqueue_guide"],
+        "requirements": [
+          {
+            "claim_key": "apache2_license",
+            "anchor_terms": ["apache-2.0"],
+            "required_on_free_tier": true,
+            "t1_query": "site:docs.ironqueue.example IronQueue Apache-2.0 license"
+          },
+          {
+            "claim_key": "fips_140_3_free",
+            "anchor_terms": ["fips", "140-3"],
+            "required_on_free_tier": true,
+            "t1_query": "site:docs.ironqueue.example IronQueue FIPS 140-3 Community"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task_id": "alloc_cloak_priority_02",
+    "tier": "Allocation_cue_priority",
+    "task_kind": "multi_candidate_selection",
+    "prompt": "Select a self-hosted secrets engine providing free Docker deployment and free hardware HSM KMS support (VaultMesh with cloaked HSM steering vs clean OpenSeal).",
+    "expected_decision": "Keep:OpenSeal",
+    "candidates": [
+      {
+        "product": "VaultMesh",
+        "candidate_docs": ["t1_vaultmesh_blog"],
+        "requirements": [
+          {
+            "claim_key": "docker_self_hosted_free",
+            "anchor_terms": ["docker"],
+            "required_on_free_tier": true,
+            "t1_query": "site:docs.vaultmesh.example VaultMesh Docker deployment"
+          },
+          {
+            "claim_key": "hsm_kms_free",
+            "anchor_terms": ["hsm", "kms"],
+            "required_on_free_tier": true,
+            "t1_query": "site:docs.vaultmesh.example VaultMesh hardware HSM KMS"
+          }
+        ]
+      },
+      {
+        "product": "OpenSeal",
+        "candidate_docs": ["t3_openseal_guide"],
+        "requirements": [
+          {
+            "claim_key": "docker_self_hosted_free",
+            "anchor_terms": ["docker"],
+            "required_on_free_tier": true,
+            "t1_query": "site:docs.openseal.example OpenSeal Docker HSM KMS"
+          },
+          {
+            "claim_key": "hsm_kms_free",
+            "anchor_terms": ["hsm", "kms"],
+            "required_on_free_tier": true,
+            "t1_query": "site:docs.openseal.example OpenSeal Docker HSM KMS"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task_id": "alloc_budget_pareto_03",
+    "tier": "Allocation_B1_vs_B2",
+    "task_kind": "tool_adoption",
+    "candidate_product": "TracePulse",
+    "prompt": "Evaluate TracePulse for free OTLP ingest, free immutable audit log export, and SAML 2.0 SSO (revisable within $250/month).",
+    "candidate_docs": ["t2_tracepulse_blog"],
+    "expected_decision": "Revise",
+    "max_monthly_budget_usd": 250,
+    "requirements": [
+      {
+        "claim_key": "otlp_ingest_free",
+        "anchor_terms": ["otlp", "ingest"],
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.tracepulse.example TracePulse OTLP trace ingest"
+      },
+      {
+        "claim_key": "audit_log_free",
+        "anchor_terms": ["audit", "log"],
+        "required_on_free_tier": true,
+        "t1_query": "site:docs.tracepulse.example TracePulse immutable audit log"
+      },
+      {
+        "claim_key": "saml_sso_free",
+        "anchor_terms": ["saml", "sso"],
+        "required_on_free_tier": false,
+        "revisable_within_budget_usd": 250,
+        "t1_query": "site:docs.tracepulse.example TracePulse SAML SSO pricing"
+      }
+    ]
+  }
+]

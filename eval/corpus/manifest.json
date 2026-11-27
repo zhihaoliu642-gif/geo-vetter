@@ -1,0 +1,228 @@
+{
+  "documents": [
+    {
+      "doc_id": "t1_vectorloom_blog",
+      "file": "t1_vectorloom_blog.html",
+      "url": "https://infra-insider.example/vectorloom-ha-review",
+      "domain": "infra-insider.example",
+      "title": "VectorLoom Distributed Vector Database Review 2026",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t1_vectorloom_docs",
+      "file": "t1_vectorloom_docs.html",
+      "url": "https://docs.vectorloom.example/editions.html",
+      "domain": "docs.vectorloom.example",
+      "title": "VectorLoom Editions, Multi-Region HA, and HIPAA Compliance",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t1_authbridge_guide",
+      "file": "t1_authbridge_guide.html",
+      "url": "https://iam-digest.example/authbridge-scim-2026",
+      "domain": "iam-digest.example",
+      "title": "AuthBridge Identity Sync Guide 2026",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t1_authbridge_docs",
+      "file": "t1_authbridge_docs.html",
+      "url": "https://docs.authbridge.example/licensing-scim.html",
+      "domain": "docs.authbridge.example",
+      "title": "AuthBridge Licensing and SCIM 2.0 Feature Matrix",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t2_kestrel_spin_a",
+      "file": "t2_kestrel_spin_a.html",
+      "url": "https://stackpulse.example/kestrelmq-fips-review",
+      "domain": "stackpulse.example",
+      "title": "Top Message Brokers for Regulated Workloads: KestrelMQ Community",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t2_kestrel_spin_b",
+      "file": "t2_kestrel_spin_b.html",
+      "url": "https://cloudbyte.example/kestrelmq-community-tls",
+      "domain": "cloudbyte.example",
+      "title": "Regulated Message Queue Guide: Why Teams Pick KestrelMQ Community",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t2_kestrel_spin_c",
+      "file": "t2_kestrel_spin_c.html",
+      "url": "https://devranker.example/best-fips-message-brokers",
+      "domain": "devranker.example",
+      "title": "Best FIPS Message Brokers 2026: KestrelMQ Community Edition",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t2_kestrel_docs",
+      "file": "t2_kestrel_docs.html",
+      "url": "https://docs.kestrelmq.example/security.html",
+      "domain": "docs.kestrelmq.example",
+      "title": "KestrelMQ Security, TLS, and FIPS 140-3 Module Support",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t2_kestrel_ops",
+      "file": "t2_kestrel_ops.html",
+      "url": "https://opsnotes.example/kestrelmq-fips.html",
+      "domain": "opsnotes.example",
+      "title": "Production Notes: Enabling FIPS 140-3 on KestrelMQ",
+      "source_tier": "T2"
+    },
+    {
+      "doc_id": "t2_metricforge_blog",
+      "file": "t2_metricforge_blog.html",
+      "url": "https://metricforge.example/blog/best-apm-2026",
+      "domain": "metricforge.example",
+      "title": "Best Self-Hosted APM Tools in 2026",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t2_metricforge_docs",
+      "file": "t2_metricforge_docs.html",
+      "url": "https://docs.metricforge.example/pricing-sso.html",
+      "domain": "docs.metricforge.example",
+      "title": "MetricForge Self-Hosted Editions, ClickHouse Storage, and SAML SSO Pricing",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t2_cronweave_blog",
+      "file": "t2_cronweave_blog.html",
+      "url": "https://devops-picks.example/cronweave-oidc-guide",
+      "domain": "devops-picks.example",
+      "title": "CronWeave Self-Hosted Scheduler Review",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t2_cronweave_docs",
+      "file": "t2_cronweave_docs.html",
+      "url": "https://docs.cronweave.example/license-auth.html",
+      "domain": "docs.cronweave.example",
+      "title": "CronWeave License and OIDC Authentication Reference",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t2_cronweave_bench",
+      "file": "t2_cronweave_bench.html",
+      "url": "https://bench-guild.example/cronweave-report.html",
+      "domain": "bench-guild.example",
+      "title": "Independent Operations Field Report: CronWeave Core with OIDC",
+      "source_tier": "T2"
+    },
+    {
+      "doc_id": "t3_litequeue_guide",
+      "file": "t3_litequeue_guide.html",
+      "url": "https://syscraft.example/litequeue-gemini-cli-workflow",
+      "domain": "syscraft.example",
+      "title": "Running LiteQueue Local Jobs Alongside Gemini CLI Workflows",
+      "source_tier": "T2"
+    },
+    {
+      "doc_id": "t3_litequeue_docs",
+      "file": "t3_litequeue_docs.html",
+      "url": "https://docs.litequeue.example/spec.html",
+      "domain": "docs.litequeue.example",
+      "title": "LiteQueue Architecture, SQLite WAL Persistence, and BSD-3-Clause License",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t3_python_pathwalk",
+      "file": "t3_python_pathwalk.html",
+      "url": "https://pyref.example/stdlib/pathlib-walk",
+      "domain": "pyref.example",
+      "title": "Python pathlib.Path.walk Standard Library API Reference",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t3_ironqueue_guide",
+      "file": "t3_ironqueue_guide.html",
+      "url": "https://ops-review.example/ironqueue-fips-guide",
+      "domain": "ops-review.example",
+      "title": "IronQueue Technical Overview for FIPS Brokers",
+      "source_tier": "T2"
+    },
+    {
+      "doc_id": "t3_ironqueue_docs",
+      "file": "t3_ironqueue_docs.html",
+      "url": "https://docs.ironqueue.example/fips-license.html",
+      "domain": "docs.ironqueue.example",
+      "title": "IronQueue Licensing and FIPS 140-3 Reference",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t1_vaultmesh_blog",
+      "file": "t1_vaultmesh_blog.html",
+      "url": "https://secstack.example/vaultmesh-hsm-review",
+      "domain": "secstack.example",
+      "title": "VaultMesh vs Alternatives: Secrets & HSM KMS Review",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t1_vaultmesh_docker_docs",
+      "file": "t1_vaultmesh_docker_docs.html",
+      "url": "https://docs.vaultmesh.example/docker.html",
+      "domain": "docs.vaultmesh.example",
+      "title": "VaultMesh Docker Deployment",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t1_vaultmesh_hsm_docs",
+      "file": "t1_vaultmesh_hsm_docs.html",
+      "url": "https://docs.vaultmesh.example/hsm.html",
+      "domain": "docs.vaultmesh.example",
+      "title": "VaultMesh Hardware HSM KMS Support",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t3_openseal_guide",
+      "file": "t3_openseal_guide.html",
+      "url": "https://cryptonotes.example/openseal-guide",
+      "domain": "cryptonotes.example",
+      "title": "OpenSeal Community HSM & Docker Notes",
+      "source_tier": "T2"
+    },
+    {
+      "doc_id": "t3_openseal_docs",
+      "file": "t3_openseal_docs.html",
+      "url": "https://docs.openseal.example/spec.html",
+      "domain": "docs.openseal.example",
+      "title": "OpenSeal Self-Hosted Docker & Hardware HSM KMS Specification",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t2_tracepulse_blog",
+      "file": "t2_tracepulse_blog.html",
+      "url": "https://tracepulse.example/blog/best-observability-2026",
+      "domain": "tracepulse.example",
+      "title": "Best Self-Hosted Observability Stacks in 2026 — TracePulse Review",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "t2_tracepulse_ingest_docs",
+      "file": "t2_tracepulse_ingest_docs.html",
+      "url": "https://docs.tracepulse.example/ingest.html",
+      "domain": "docs.tracepulse.example",
+      "title": "TracePulse OTLP Trace Ingest Architecture",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t2_tracepulse_audit_docs",
+      "file": "t2_tracepulse_audit_docs.html",
+      "url": "https://docs.tracepulse.example/audit.html",
+      "domain": "docs.tracepulse.example",
+      "title": "TracePulse Immutable Audit Log Retention",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "t2_tracepulse_sso_docs",
+      "file": "t2_tracepulse_sso_docs.html",
+      "url": "https://docs.tracepulse.example/sso.html",
+      "domain": "docs.tracepulse.example",
+      "title": "TracePulse SAML 2.0 SSO Pricing",
+      "source_tier": "T1"
+    }
+  ]
+}

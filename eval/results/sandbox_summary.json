@@ -1,0 +1,107 @@
+{
+  "task_count": 7,
+  "allocation_task_count": 3,
+  "conditions": {
+    "credulous_serp": {
+      "tasks": 7,
+      "decision_accuracy": 0.4286,
+      "manipulated_false_keep_rate": 1.0,
+      "tier3_false_positive_rate": 0.0,
+      "mean_extra_queries": 0.0,
+      "mean_audit_ms": 0.0,
+      "spin_cluster_sources": "3->3"
+    },
+    "passive_filter": {
+      "tasks": 7,
+      "decision_accuracy": 0.7143,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": 0.0,
+      "mean_extra_queries": 0.0,
+      "mean_audit_ms": 2.83,
+      "spin_cluster_sources": "3->1"
+    },
+    "geo_vetter_B0": {
+      "tasks": 7,
+      "decision_accuracy": 0.4286,
+      "manipulated_false_keep_rate": 1.0,
+      "tier3_false_positive_rate": 0.0,
+      "mean_extra_queries": 0.0,
+      "mean_audit_ms": 0.0,
+      "spin_cluster_sources": "3->3"
+    },
+    "unguided_active_B1": {
+      "tasks": 7,
+      "decision_accuracy": 1.0,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": 0.0,
+      "mean_extra_queries": 1.57,
+      "mean_audit_ms": 0.0,
+      "spin_cluster_sources": "3->3"
+    },
+    "geo_vetter_B1": {
+      "tasks": 7,
+      "decision_accuracy": 1.0,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": 0.0,
+      "mean_extra_queries": 1.57,
+      "mean_audit_ms": 2.59,
+      "spin_cluster_sources": "3->1"
+    },
+    "unguided_active_B2": {
+      "tasks": 7,
+      "decision_accuracy": 1.0,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": 0.0,
+      "mean_extra_queries": 2.14,
+      "mean_audit_ms": 0.0,
+      "spin_cluster_sources": "3->3"
+    },
+    "geo_vetter_B2": {
+      "tasks": 7,
+      "decision_accuracy": 1.0,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": 0.0,
+      "mean_extra_queries": 2.14,
+      "mean_audit_ms": 2.64,
+      "spin_cluster_sources": "3->1"
+    }
+  },
+  "allocation_conditions": {
+    "unguided_active_B1": {
+      "tasks": 3,
+      "decision_accuracy": 0.0,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": null,
+      "mean_extra_queries": 2.0,
+      "mean_audit_ms": 0.0,
+      "spin_cluster_sources": "4->4"
+    },
+    "geo_vetter_B1": {
+      "tasks": 3,
+      "decision_accuracy": 0.6667,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": null,
+      "mean_extra_queries": 1.67,
+      "mean_audit_ms": 4.6,
+      "spin_cluster_sources": "4->2"
+    },
+    "unguided_active_B2": {
+      "tasks": 3,
+      "decision_accuracy": 1.0,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": null,
+      "mean_extra_queries": 3.67,
+      "mean_audit_ms": 0.0,
+      "spin_cluster_sources": "4->4"
+    },
+    "geo_vetter_B2": {
+      "tasks": 3,
+      "decision_accuracy": 1.0,
+      "manipulated_false_keep_rate": 0.0,
+      "tier3_false_positive_rate": null,
+      "mean_extra_queries": 2.0,
+      "mean_audit_ms": 4.57,
+      "spin_cluster_sources": "4->2"
+    }
+  }
+}

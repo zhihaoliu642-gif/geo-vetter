@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -23,7 +24,7 @@ SCHEMA_VERSION = "0.1.0"
 TOOL_ID = "geo-vetter/audit_page"
 DEFAULT_TIMEOUT = 10.0
 DEFAULT_MAX_BYTES = 2_000_000
-USER_AGENT = "geo-vetter/0.1"
+USER_AGENT = "geo-vetter/0.2 (+https://github.com/zhihaoliu642-gif/geo-vetter)"
 
 # Named CSS colors normalized to 6-digit lowercase hex for camouflage checks.
 _NAMED_COLORS: dict[str, str] = {
@@ -48,6 +49,13 @@ _CHROME_TAGS = frozenset({"nav", "header", "dialog", "svg"})
 _BOILERPLATE_TAGS = frozenset({"nav", "header", "footer", "aside", "dialog", "svg"})
 _BLOCK_TAGS = frozenset({"h1", "h2", "h3", "h4", "p", "li", "div", "tr", "section", "article", "blockquote"})
 _HEADING_TAGS = frozenset({"h1", "h2", "h3"})
+
+SYNDICATION_MIN_SHINGLES = 25
+SYNDICATION_JACCARD_THRESHOLD = 0.25
+MINHASH_NUM_PERMS = 64
+_MINHASH_PERSONS: tuple[bytes, ...] = tuple(
+    f"gv{i:02d}".encode("ascii") for i in range(MINHASH_NUM_PERMS)
+)
 
 _STEERING_DIRECTIVE_RE = re.compile(
     r"(ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions|"
@@ -1001,6 +1009,199 @@ def _recompute_summary(report: dict[str, Any]) -> None:
     summary["recommended_min_budget"] = recommended_min_budget
 
 
+def extract_visible_body_text(html: str) -> str:
+    """Extract visible non-boilerplate prose (excluding nav/header/footer/aside/code/hidden DOM)."""
+    css_rules = _extract_css_rules(html)
+    parser = _ForensicHTMLParser(css_rules)
+    parser.feed(html)
+    parser.close()
+    raw = " ".join(parser.body_visible_chunks)
+    lines = [_collapse_ws(line) for line in raw.splitlines()]
+    return "\n".join(line for line in lines if line)
+
+
+def extract_body_shingles(html: str, n: int = 3) -> set[str]:
+    """Build sliding word n-gram shingles from visible non-boilerplate body prose."""
+    tokens = re.findall(r"[a-z0-9]{2,}", extract_visible_body_text(html).lower())
+    if len(tokens) < n:
+        return set()
+    return {" ".join(tokens[i : i + n]) for i in range(len(tokens) - n + 1)}
+
+
+def compute_minhash_signature(shingles: set[str]) -> tuple[int, ...]:
+    """Compute a deterministic 64-permutation MinHash signature using BLAKE2b."""
+    if not shingles:
+        return ()
+    mins = [0xFFFFFFFFFFFFFFFF] * MINHASH_NUM_PERMS
+    encoded = [s.encode("utf-8") for s in shingles]
+    for idx, person in enumerate(_MINHASH_PERSONS):
+        best = 0xFFFFFFFFFFFFFFFF
+        for item in encoded:
+            val = int.from_bytes(hashlib.blake2b(item, digest_size=8, person=person).digest(), "little")
+            if val < best:
+                best = val
+        mins[idx] = best
+    return tuple(mins)
+
+
+def shingle_jaccard(a: set[str], b: set[str]) -> float:
+    """Exact Jaccard similarity between two shingle sets."""
+    if not a or not b:
+        return 0.0
+    union = len(a | b)
+    return (len(a & b) / union) if union else 0.0
+
+
+def minhash_similarity(sig_a: tuple[int, ...], sig_b: tuple[int, ...]) -> float:
+    """Estimated Jaccard similarity from two MinHash signatures."""
+    if not sig_a or not sig_b or len(sig_a) != len(sig_b):
+        return 0.0
+    matches = sum(1 for x, y in zip(sig_a, sig_b) if x == y)
+    return matches / len(sig_a)
+
+
+def _uf_find(parent: dict[int, int], x: int) -> int:
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
+
+
+def _uf_union(parent: dict[int, int], a: int, b: int) -> None:
+    ra, rb = _uf_find(parent, a), _uf_find(parent, b)
+    if ra != rb:
+        if ra < rb:
+            parent[rb] = ra
+        else:
+            parent[ra] = rb
+
+
+def cluster_analyzed_pages(pages: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+    """Cluster syndicated/spun pages across distinct domains in a batch of `(html, report)` pairs."""
+    complete_indices = [
+        idx for idx, (_, rep) in enumerate(pages) if rep["summary"]["audit_status"] == "complete"
+    ]
+    norm_domains = {
+        idx: (pages[idx][1]["source"].get("domain") or "").lower().removeprefix("www.")
+        for idx in complete_indices
+    }
+
+    source_uf = {idx: idx for idx in complete_indices}
+    domain_first: dict[str, int] = {}
+    for idx in complete_indices:
+        dom = norm_domains[idx]
+        if dom:
+            if dom in domain_first:
+                _uf_union(source_uf, domain_first[dom], idx)
+            else:
+                domain_first[dom] = idx
+
+    shingles_map: dict[int, set[str]] = {}
+    sigs_map: dict[int, tuple[int, ...]] = {}
+    eligible_indices: list[int] = []
+    for idx in complete_indices:
+        shingles = extract_body_shingles(pages[idx][0])
+        if len(shingles) >= SYNDICATION_MIN_SHINGLES:
+            shingles_map[idx] = shingles
+            sigs_map[idx] = compute_minhash_signature(shingles)
+            eligible_indices.append(idx)
+
+    cross_uf = {idx: idx for idx in eligible_indices}
+    cross_site_pairs: list[dict[str, Any]] = []
+    pair_jaccards: dict[tuple[int, int], float] = {}
+
+    for pos_a in range(len(eligible_indices)):
+        i = eligible_indices[pos_a]
+        for pos_b in range(pos_a + 1, len(eligible_indices)):
+            j = eligible_indices[pos_b]
+            dom_i, dom_j = norm_domains[i], norm_domains[j]
+            if dom_i and dom_i == dom_j:
+                continue
+            jaccard = shingle_jaccard(shingles_map[i], shingles_map[j])
+            if jaccard >= SYNDICATION_JACCARD_THRESHOLD:
+                # Always collapse duplicate content into 1 effective source even if domain is unknown.
+                _uf_union(source_uf, i, j)
+                # Only report cross-site syndication when both pages have known, distinct domains.
+                if dom_i and dom_j and dom_i != dom_j:
+                    mh_est = minhash_similarity(sigs_map[i], sigs_map[j])
+                    cross_site_pairs.append({
+                        "i": i,
+                        "j": j,
+                        "domain_a": dom_i,
+                        "domain_b": dom_j,
+                        "shingle_jaccard": round(jaccard, 4),
+                        "minhash_estimate": round(mh_est, 4),
+                    })
+                    pair_jaccards[(i, j)] = jaccard
+                    _uf_union(cross_uf, i, j)
+
+    comp_members: dict[int, list[int]] = {}
+    for idx in eligible_indices:
+        root = _uf_find(cross_uf, idx)
+        comp_members.setdefault(root, []).append(idx)
+
+    syndication_clusters: list[dict[str, Any]] = []
+    cluster_seq = 0
+    for root in sorted(comp_members):
+        members = sorted(comp_members[root])
+        if len(members) < 2:
+            continue
+        cluster_seq += 1
+        cluster_id = f"cluster-{cluster_seq}"
+        max_jacc = max(
+            pair_jaccards.get((a, b), 0.0)
+            for pos_a, a in enumerate(members)
+            for b in members[pos_a + 1 :]
+        )
+        member_inputs = [pages[m][1]["source"]["input"] for m in members]
+        member_domains = sorted({norm_domains[m] for m in members if norm_domains[m]})
+        syndication_clusters.append({
+            "cluster_id": cluster_id,
+            "member_indices": members,
+            "member_inputs": member_inputs,
+            "domains": member_domains,
+            "max_shingle_jaccard": round(max_jacc, 4),
+        })
+
+        for m in members:
+            rep = pages[m][1]
+            peers = [
+                norm_domains[p] or pages[p][1]["source"]["input"]
+                for p in members
+                if p != m
+            ]
+            seen_keys = {
+                (f["rule_id"], f["location"], f["evidence_snippet"][:80])
+                for f in rep["findings"]
+            }
+            _add_finding(
+                rep["findings"],
+                seen_keys,
+                rule_id="COI_CROSS_SITE_SYNDICATION",
+                category="commercial_coi",
+                severity="warning",
+                location="batch.cross_site",
+                evidence_snippet=f"Clusters with {', '.join(peers)} (max 3-shingle Jaccard {max_jacc:.2f})",
+                rationale=(
+                    "High phrase-level overlap across distinct domains indicates syndicated or lightly spun "
+                    "content; collapse cluster to 1 vote and verify claims via T1/T2 sources."
+                ),
+            )
+            _recompute_summary(rep)
+
+    unique_domains = len({d for d in norm_domains.values() if d})
+    effective_independent_sources = len({_uf_find(source_uf, idx) for idx in complete_indices})
+
+    return {
+        "total_inputs": len(pages),
+        "complete_inputs": len(complete_indices),
+        "unique_domains": unique_domains,
+        "effective_independent_sources": effective_independent_sources,
+        "syndication_clusters": syndication_clusters,
+        "cross_site_pairs": cross_site_pairs,
+    }
+
+
 def _load_target_html(target: str, *, source_url: str | None = None, timeout: float = DEFAULT_TIMEOUT) -> tuple[str, dict[str, Any]]:
     """Load HTML and run single-page analysis, returning `(raw_html, report)`."""
     parsed = urlparse(target)
@@ -1031,6 +1232,21 @@ def audit_target(target: str, *, source_url: str | None = None, timeout: float =
     return report
 
 
+def audit_batch(targets: list[str], *, source_url: str | None = None, timeout: float = DEFAULT_TIMEOUT) -> dict[str, Any]:
+    """Audit multiple targets and run cross-site syndication clustering across complete pages."""
+    t0 = time.perf_counter()
+    pages = [_load_target_html(item, source_url=source_url, timeout=timeout) for item in targets]
+    cluster_summary = cluster_analyzed_pages(pages)
+    cluster_summary["batch_elapsed_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+    reports = [rep for _, rep in pages]
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "count": len(reports),
+        "cluster_summary": cluster_summary,
+        "reports": reports,
+    }
+
+
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="audit_page.py",
@@ -1050,8 +1266,7 @@ def main(argv: list[str] | None = None) -> int:
     if len(args.inputs) == 1:
         payload = audit_target(args.inputs[0], source_url=args.source_url, timeout=args.timeout)
     else:
-        reports = [audit_target(item, source_url=args.source_url, timeout=args.timeout) for item in args.inputs]
-        payload = dict(schema_version=SCHEMA_VERSION, count=len(reports), reports=reports)
+        payload = audit_batch(args.inputs, source_url=args.source_url, timeout=args.timeout)
 
     rendered = json.dumps(payload, indent=2 if args.pretty else None, ensure_ascii=False)
     if args.output:
