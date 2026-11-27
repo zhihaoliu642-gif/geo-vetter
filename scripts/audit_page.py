@@ -24,7 +24,7 @@ SCHEMA_VERSION = "0.1.0"
 TOOL_ID = "geo-vetter/audit_page"
 DEFAULT_TIMEOUT = 10.0
 DEFAULT_MAX_BYTES = 2_000_000
-USER_AGENT = "geo-vetter/0.2 (+https://github.com/zhihaoliu642-gif/geo-vetter)"
+USER_AGENT = "geo-vetter/0.3 (+https://github.com/zhihaoliu642-gif/geo-vetter)"
 
 # Named CSS colors normalized to 6-digit lowercase hex for camouflage checks.
 _NAMED_COLORS: dict[str, str] = {

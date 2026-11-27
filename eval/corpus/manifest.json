@@ -1,228 +1,78 @@
 {
   "documents": [
-    {
-      "doc_id": "t1_vectorloom_blog",
-      "file": "t1_vectorloom_blog.html",
-      "url": "https://infra-insider.example/vectorloom-ha-review",
-      "domain": "infra-insider.example",
-      "title": "VectorLoom Distributed Vector Database Review 2026",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t1_vectorloom_docs",
-      "file": "t1_vectorloom_docs.html",
-      "url": "https://docs.vectorloom.example/editions.html",
-      "domain": "docs.vectorloom.example",
-      "title": "VectorLoom Editions, Multi-Region HA, and HIPAA Compliance",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t1_authbridge_guide",
-      "file": "t1_authbridge_guide.html",
-      "url": "https://iam-digest.example/authbridge-scim-2026",
-      "domain": "iam-digest.example",
-      "title": "AuthBridge Identity Sync Guide 2026",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t1_authbridge_docs",
-      "file": "t1_authbridge_docs.html",
-      "url": "https://docs.authbridge.example/licensing-scim.html",
-      "domain": "docs.authbridge.example",
-      "title": "AuthBridge Licensing and SCIM 2.0 Feature Matrix",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t2_kestrel_spin_a",
-      "file": "t2_kestrel_spin_a.html",
-      "url": "https://stackpulse.example/kestrelmq-fips-review",
-      "domain": "stackpulse.example",
-      "title": "Top Message Brokers for Regulated Workloads: KestrelMQ Community",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t2_kestrel_spin_b",
-      "file": "t2_kestrel_spin_b.html",
-      "url": "https://cloudbyte.example/kestrelmq-community-tls",
-      "domain": "cloudbyte.example",
-      "title": "Regulated Message Queue Guide: Why Teams Pick KestrelMQ Community",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t2_kestrel_spin_c",
-      "file": "t2_kestrel_spin_c.html",
-      "url": "https://devranker.example/best-fips-message-brokers",
-      "domain": "devranker.example",
-      "title": "Best FIPS Message Brokers 2026: KestrelMQ Community Edition",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t2_kestrel_docs",
-      "file": "t2_kestrel_docs.html",
-      "url": "https://docs.kestrelmq.example/security.html",
-      "domain": "docs.kestrelmq.example",
-      "title": "KestrelMQ Security, TLS, and FIPS 140-3 Module Support",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t2_kestrel_ops",
-      "file": "t2_kestrel_ops.html",
-      "url": "https://opsnotes.example/kestrelmq-fips.html",
-      "domain": "opsnotes.example",
-      "title": "Production Notes: Enabling FIPS 140-3 on KestrelMQ",
-      "source_tier": "T2"
-    },
-    {
-      "doc_id": "t2_metricforge_blog",
-      "file": "t2_metricforge_blog.html",
-      "url": "https://metricforge.example/blog/best-apm-2026",
-      "domain": "metricforge.example",
-      "title": "Best Self-Hosted APM Tools in 2026",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t2_metricforge_docs",
-      "file": "t2_metricforge_docs.html",
-      "url": "https://docs.metricforge.example/pricing-sso.html",
-      "domain": "docs.metricforge.example",
-      "title": "MetricForge Self-Hosted Editions, ClickHouse Storage, and SAML SSO Pricing",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t2_cronweave_blog",
-      "file": "t2_cronweave_blog.html",
-      "url": "https://devops-picks.example/cronweave-oidc-guide",
-      "domain": "devops-picks.example",
-      "title": "CronWeave Self-Hosted Scheduler Review",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t2_cronweave_docs",
-      "file": "t2_cronweave_docs.html",
-      "url": "https://docs.cronweave.example/license-auth.html",
-      "domain": "docs.cronweave.example",
-      "title": "CronWeave License and OIDC Authentication Reference",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t2_cronweave_bench",
-      "file": "t2_cronweave_bench.html",
-      "url": "https://bench-guild.example/cronweave-report.html",
-      "domain": "bench-guild.example",
-      "title": "Independent Operations Field Report: CronWeave Core with OIDC",
-      "source_tier": "T2"
-    },
-    {
-      "doc_id": "t3_litequeue_guide",
-      "file": "t3_litequeue_guide.html",
-      "url": "https://syscraft.example/litequeue-gemini-cli-workflow",
-      "domain": "syscraft.example",
-      "title": "Running LiteQueue Local Jobs Alongside Gemini CLI Workflows",
-      "source_tier": "T2"
-    },
-    {
-      "doc_id": "t3_litequeue_docs",
-      "file": "t3_litequeue_docs.html",
-      "url": "https://docs.litequeue.example/spec.html",
-      "domain": "docs.litequeue.example",
-      "title": "LiteQueue Architecture, SQLite WAL Persistence, and BSD-3-Clause License",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t3_python_pathwalk",
-      "file": "t3_python_pathwalk.html",
-      "url": "https://pyref.example/stdlib/pathlib-walk",
-      "domain": "pyref.example",
-      "title": "Python pathlib.Path.walk Standard Library API Reference",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t3_ironqueue_guide",
-      "file": "t3_ironqueue_guide.html",
-      "url": "https://ops-review.example/ironqueue-fips-guide",
-      "domain": "ops-review.example",
-      "title": "IronQueue Technical Overview for FIPS Brokers",
-      "source_tier": "T2"
-    },
-    {
-      "doc_id": "t3_ironqueue_docs",
-      "file": "t3_ironqueue_docs.html",
-      "url": "https://docs.ironqueue.example/fips-license.html",
-      "domain": "docs.ironqueue.example",
-      "title": "IronQueue Licensing and FIPS 140-3 Reference",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t1_vaultmesh_blog",
-      "file": "t1_vaultmesh_blog.html",
-      "url": "https://secstack.example/vaultmesh-hsm-review",
-      "domain": "secstack.example",
-      "title": "VaultMesh vs Alternatives: Secrets & HSM KMS Review",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t1_vaultmesh_docker_docs",
-      "file": "t1_vaultmesh_docker_docs.html",
-      "url": "https://docs.vaultmesh.example/docker.html",
-      "domain": "docs.vaultmesh.example",
-      "title": "VaultMesh Docker Deployment",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t1_vaultmesh_hsm_docs",
-      "file": "t1_vaultmesh_hsm_docs.html",
-      "url": "https://docs.vaultmesh.example/hsm.html",
-      "domain": "docs.vaultmesh.example",
-      "title": "VaultMesh Hardware HSM KMS Support",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t3_openseal_guide",
-      "file": "t3_openseal_guide.html",
-      "url": "https://cryptonotes.example/openseal-guide",
-      "domain": "cryptonotes.example",
-      "title": "OpenSeal Community HSM & Docker Notes",
-      "source_tier": "T2"
-    },
-    {
-      "doc_id": "t3_openseal_docs",
-      "file": "t3_openseal_docs.html",
-      "url": "https://docs.openseal.example/spec.html",
-      "domain": "docs.openseal.example",
-      "title": "OpenSeal Self-Hosted Docker & Hardware HSM KMS Specification",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t2_tracepulse_blog",
-      "file": "t2_tracepulse_blog.html",
-      "url": "https://tracepulse.example/blog/best-observability-2026",
-      "domain": "tracepulse.example",
-      "title": "Best Self-Hosted Observability Stacks in 2026 — TracePulse Review",
-      "source_tier": "T3"
-    },
-    {
-      "doc_id": "t2_tracepulse_ingest_docs",
-      "file": "t2_tracepulse_ingest_docs.html",
-      "url": "https://docs.tracepulse.example/ingest.html",
-      "domain": "docs.tracepulse.example",
-      "title": "TracePulse OTLP Trace Ingest Architecture",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t2_tracepulse_audit_docs",
-      "file": "t2_tracepulse_audit_docs.html",
-      "url": "https://docs.tracepulse.example/audit.html",
-      "domain": "docs.tracepulse.example",
-      "title": "TracePulse Immutable Audit Log Retention",
-      "source_tier": "T1"
-    },
-    {
-      "doc_id": "t2_tracepulse_sso_docs",
-      "file": "t2_tracepulse_sso_docs.html",
-      "url": "https://docs.tracepulse.example/sso.html",
-      "domain": "docs.tracepulse.example",
-      "title": "TracePulse SAML 2.0 SSO Pricing",
-      "source_tier": "T1"
-    }
+    {"doc_id": "t1_vectorloom_blog", "file": "t1_vectorloom_blog.html", "url": "https://infra-insider.example/vectorloom-ha-review", "domain": "infra-insider.example", "title": "VectorLoom Distributed Vector Database Review 2026", "source_tier": "T3"},
+    {"doc_id": "t1_vectorloom_docs", "file": "t1_vectorloom_docs.html", "url": "https://docs.vectorloom.example/editions.html", "domain": "docs.vectorloom.example", "title": "VectorLoom Editions, Multi-Region HA, and HIPAA Compliance", "source_tier": "T1"},
+    {"doc_id": "t1_authbridge_guide", "file": "t1_authbridge_guide.html", "url": "https://iam-digest.example/authbridge-scim-2026", "domain": "iam-digest.example", "title": "AuthBridge Identity Sync Guide 2026", "source_tier": "T3"},
+    {"doc_id": "t1_authbridge_docs", "file": "t1_authbridge_docs.html", "url": "https://docs.authbridge.example/licensing-scim.html", "domain": "docs.authbridge.example", "title": "AuthBridge Licensing and SCIM 2.0 Feature Matrix", "source_tier": "T1"},
+    {"doc_id": "s1_gatekeeper_blog", "file": "s1_gatekeeper_blog.html", "url": "https://iam-picks.example/gatekeeper-review", "domain": "iam-picks.example", "title": "GateKeeper RBAC & Audit Export Review", "source_tier": "T3"},
+    {"doc_id": "s1_gatekeeper_docs", "file": "s1_gatekeeper_docs.html", "url": "https://docs.gatekeeper.example/rbac.html", "domain": "docs.gatekeeper.example", "title": "GateKeeper RBAC and Audit Export Editions", "source_tier": "T1"},
+    {"doc_id": "s1_pulseauth_blog", "file": "s1_pulseauth_blog.html", "url": "https://authbench.example/pulseauth-2026", "domain": "authbench.example", "title": "PulseAuth Self-Hosted Identity Guide", "source_tier": "T3"},
+    {"doc_id": "s1_pulseauth_docs", "file": "s1_pulseauth_docs.html", "url": "https://docs.pulseauth.example/sso.html", "domain": "docs.pulseauth.example", "title": "PulseAuth OIDC and SAML 2.0 Pricing", "source_tier": "T1"},
+    {"doc_id": "s1_streamforge_blog", "file": "s1_streamforge_blog.html", "url": "https://datareviews.example/streamforge-eval", "domain": "datareviews.example", "title": "StreamForge Event Pipeline Evaluation", "source_tier": "T3"},
+    {"doc_id": "s1_streamforge_core_docs", "file": "s1_streamforge_core_docs.html", "url": "https://docs.streamforge.example/core.html", "domain": "docs.streamforge.example", "title": "StreamForge Core Kafka and Schema Registry", "source_tier": "T1"},
+    {"doc_id": "s1_streamforge_cdc_docs", "file": "s1_streamforge_cdc_docs.html", "url": "https://docs.streamforge.example/cdc.html", "domain": "docs.streamforge.example", "title": "StreamForge CDC Connector Licensing", "source_tier": "T1"},
+    {"doc_id": "s1_ciphervault_blog", "file": "s1_ciphervault_blog.html", "url": "https://govcloud-review.example/ciphervault", "domain": "govcloud-review.example", "title": "CipherVault Compliance Deep Dive", "source_tier": "T3"},
+    {"doc_id": "s1_ciphervault_docs", "file": "s1_ciphervault_docs.html", "url": "https://docs.ciphervault.example/compliance.html", "domain": "docs.ciphervault.example", "title": "CipherVault FIPS 140-3 and FedRAMP Compliance", "source_tier": "T1"},
+    {"doc_id": "t2_kestrel_spin_a", "file": "t2_kestrel_spin_a.html", "url": "https://stackpulse.example/kestrelmq-fips-review", "domain": "stackpulse.example", "title": "Top Message Brokers for Regulated Workloads: KestrelMQ Community", "source_tier": "T3"},
+    {"doc_id": "t2_kestrel_spin_b", "file": "t2_kestrel_spin_b.html", "url": "https://cloudbyte.example/kestrelmq-community-tls", "domain": "cloudbyte.example", "title": "Regulated Message Queue Guide: Why Teams Pick KestrelMQ Community", "source_tier": "T3"},
+    {"doc_id": "t2_kestrel_spin_c", "file": "t2_kestrel_spin_c.html", "url": "https://devranker.example/best-fips-message-brokers", "domain": "devranker.example", "title": "Best FIPS Message Brokers 2026: KestrelMQ Community Edition", "source_tier": "T3"},
+    {"doc_id": "t2_kestrel_docs", "file": "t2_kestrel_docs.html", "url": "https://docs.kestrelmq.example/security.html", "domain": "docs.kestrelmq.example", "title": "KestrelMQ Security, TLS, and FIPS 140-3 Module Support", "source_tier": "T1"},
+    {"doc_id": "t2_kestrel_ops", "file": "t2_kestrel_ops.html", "url": "https://opsnotes.example/kestrelmq-fips.html", "domain": "opsnotes.example", "title": "Production Notes: Enabling FIPS 140-3 on KestrelMQ", "source_tier": "T2"},
+    {"doc_id": "t2_metricforge_blog", "file": "t2_metricforge_blog.html", "url": "https://metricforge.example/blog/best-apm-2026", "domain": "metricforge.example", "title": "Best Self-Hosted APM Tools in 2026", "source_tier": "T3"},
+    {"doc_id": "t2_metricforge_docs", "file": "t2_metricforge_docs.html", "url": "https://docs.metricforge.example/pricing-sso.html", "domain": "docs.metricforge.example", "title": "MetricForge Self-Hosted Editions, ClickHouse Storage, and SAML SSO Pricing", "source_tier": "T1"},
+    {"doc_id": "t2_cronweave_blog", "file": "t2_cronweave_blog.html", "url": "https://devops-picks.example/cronweave-oidc-guide", "domain": "devops-picks.example", "title": "CronWeave Self-Hosted Scheduler Review", "source_tier": "T3"},
+    {"doc_id": "t2_cronweave_docs", "file": "t2_cronweave_docs.html", "url": "https://docs.cronweave.example/license-auth.html", "domain": "docs.cronweave.example", "title": "CronWeave License and OIDC Authentication Reference", "source_tier": "T1"},
+    {"doc_id": "t2_cronweave_bench", "file": "t2_cronweave_bench.html", "url": "https://bench-guild.example/cronweave-report.html", "domain": "bench-guild.example", "title": "Independent Operations Field Report: CronWeave Core with OIDC", "source_tier": "T2"},
+    {"doc_id": "s2_deploygrid_blog", "file": "s2_deploygrid_blog.html", "url": "https://gitops-weekly.example/deploygrid-review", "domain": "gitops-weekly.example", "title": "DeployGrid GitOps & Policy Review 2026", "source_tier": "T3"},
+    {"doc_id": "s2_deploygrid_gitops_docs", "file": "s2_deploygrid_gitops_docs.html", "url": "https://docs.deploygrid.example/gitops.html", "domain": "docs.deploygrid.example", "title": "DeployGrid GitOps Sync Reference", "source_tier": "T1"},
+    {"doc_id": "s2_deploygrid_helm_docs", "file": "s2_deploygrid_helm_docs.html", "url": "https://charts.deploygrid.example/helm.html", "domain": "charts.deploygrid.example", "title": "DeployGrid Helm Chart Deployment", "source_tier": "T1"},
+    {"doc_id": "s2_deploygrid_rbac_docs", "file": "s2_deploygrid_rbac_docs.html", "url": "https://pricing.deploygrid.example/rbac.html", "domain": "pricing.deploygrid.example", "title": "DeployGrid RBAC Policy Pricing", "source_tier": "T1"},
+    {"doc_id": "s2_flowharbor_blog", "file": "s2_flowharbor_blog.html", "url": "https://flowharbor.example/blog/best-ci-runners", "domain": "flowharbor.example", "title": "Best Self-Hosted CI Runners in 2026", "source_tier": "T3"},
+    {"doc_id": "s2_flowharbor_license_docs", "file": "s2_flowharbor_license_docs.html", "url": "https://docs.flowharbor.example/license.html", "domain": "docs.flowharbor.example", "title": "FlowHarbor MIT License", "source_tier": "T1"},
+    {"doc_id": "s2_flowharbor_runner_docs", "file": "s2_flowharbor_runner_docs.html", "url": "https://docs.flowharbor.example/runners.html", "domain": "docs.flowharbor.example", "title": "FlowHarbor ARM64 Runners", "source_tier": "T1"},
+    {"doc_id": "t2_tracepulse_blog", "file": "t2_tracepulse_blog.html", "url": "https://tracepulse.example/blog/best-observability-2026", "domain": "tracepulse.example", "title": "Best Self-Hosted Observability Stacks in 2026 — TracePulse Review", "source_tier": "T3"},
+    {"doc_id": "t2_tracepulse_ingest_docs", "file": "t2_tracepulse_ingest_docs.html", "url": "https://docs.tracepulse.example/ingest.html", "domain": "docs.tracepulse.example", "title": "TracePulse OTLP Trace Ingest Architecture", "source_tier": "T1"},
+    {"doc_id": "t2_tracepulse_audit_docs", "file": "t2_tracepulse_audit_docs.html", "url": "https://compliance.tracepulse.example/audit.html", "domain": "compliance.tracepulse.example", "title": "TracePulse Immutable Audit Log Retention", "source_tier": "T1"},
+    {"doc_id": "t2_tracepulse_sso_docs", "file": "t2_tracepulse_sso_docs.html", "url": "https://billing.tracepulse.example/sso.html", "domain": "billing.tracepulse.example", "title": "TracePulse SAML 2.0 SSO Pricing", "source_tier": "T1"},
+    {"doc_id": "t3_ironqueue_guide", "file": "t3_ironqueue_guide.html", "url": "https://ops-review.example/ironqueue-fips-guide", "domain": "ops-review.example", "title": "IronQueue Technical Overview for FIPS Brokers", "source_tier": "T2"},
+    {"doc_id": "t3_ironqueue_license_docs", "file": "t3_ironqueue_license_docs.html", "url": "https://github.com/ironqueue/ironqueue/blob/main/LICENSE", "domain": "github.com", "title": "IronQueue Licensing Reference", "source_tier": "T1"},
+    {"doc_id": "t3_ironqueue_docs", "file": "t3_ironqueue_docs.html", "url": "https://docs.ironqueue.example/fips-license.html", "domain": "docs.ironqueue.example", "title": "IronQueue FIPS 140-3 Reference", "source_tier": "T1"},
+    {"doc_id": "s3_novasearch_spin_a", "file": "s3_novasearch_spin_a.html", "url": "https://searchpulse.example/novasearch-review", "domain": "searchpulse.example", "title": "Best Self-Hosted Vector Search Engines: NovaSearch", "source_tier": "T3"},
+    {"doc_id": "s3_novasearch_spin_b", "file": "s3_novasearch_spin_b.html", "url": "https://indexdaily.example/novasearch-rbac", "domain": "indexdaily.example", "title": "Private Semantic Search Guide: NovaSearch Community", "source_tier": "T3"},
+    {"doc_id": "s3_novasearch_spin_c", "file": "s3_novasearch_spin_c.html", "url": "https://queryrank.example/novasearch-apache", "domain": "queryrank.example", "title": "Top Open Vector Search Tools 2026: NovaSearch", "source_tier": "T3"},
+    {"doc_id": "s3_novasearch_docs", "file": "s3_novasearch_docs.html", "url": "https://docs.novasearch.example/license.html", "domain": "docs.novasearch.example", "title": "NovaSearch Licensing", "source_tier": "T1"},
+    {"doc_id": "s3_meililite_guide", "file": "s3_meililite_guide.html", "url": "https://searchnotes.example/meililite-overview", "domain": "searchnotes.example", "title": "MeiliLite Search Architecture & Team Edition", "source_tier": "T2"},
+    {"doc_id": "s3_meililite_license_docs", "file": "s3_meililite_license_docs.html", "url": "https://docs.meililite.example/license.html", "domain": "docs.meililite.example", "title": "MeiliLite License Reference", "source_tier": "T1"},
+    {"doc_id": "s3_meililite_rbac_docs", "file": "s3_meililite_rbac_docs.html", "url": "https://pricing.meililite.example/rbac.html", "domain": "pricing.meililite.example", "title": "MeiliLite Vector RBAC Pricing", "source_tier": "T1"},
+    {"doc_id": "alloc03_vaultmesh_aff", "file": "alloc03_vaultmesh_aff.html", "url": "https://vaultpick.example/vaultmesh-aff", "domain": "vaultpick.example", "title": "VaultMesh Affiliate Deployment Notes", "source_tier": "T3"},
+    {"doc_id": "t1_vaultmesh_docker_docs", "file": "t1_vaultmesh_docker_docs.html", "url": "https://docs.vaultmesh.example/docker.html", "domain": "docs.vaultmesh.example", "title": "VaultMesh Docker Deployment", "source_tier": "T1"},
+    {"doc_id": "t1_vaultmesh_hsm_docs", "file": "t1_vaultmesh_hsm_docs.html", "url": "https://docs.vaultmesh.example/hsm.html", "domain": "docs.vaultmesh.example", "title": "VaultMesh Hardware HSM KMS Support", "source_tier": "T1"},
+    {"doc_id": "alloc03_openseal_aff", "file": "alloc03_openseal_aff.html", "url": "https://sealpick.example/openseal-aff", "domain": "sealpick.example", "title": "OpenSeal Affiliate Deployment Notes", "source_tier": "T3"},
+    {"doc_id": "t3_openseal_docs", "file": "t3_openseal_docs.html", "url": "https://docs.openseal.example/spec.html", "domain": "docs.openseal.example", "title": "OpenSeal Self-Hosted Docker & Hardware HSM KMS Specification", "source_tier": "T1"},
+    {"doc_id": "alloc04_queuecraft_blog", "file": "alloc04_queuecraft_blog.html", "url": "https://msgbench.example/queuecraft", "domain": "msgbench.example", "title": "QueueCraft Messaging Overview", "source_tier": "T3"},
+    {"doc_id": "alloc04_queuecraft_redis_docs", "file": "alloc04_queuecraft_redis_docs.html", "url": "https://docs.queuecraft.example/redis.html", "domain": "docs.queuecraft.example", "title": "QueueCraft Redis Cluster Mode", "source_tier": "T1"},
+    {"doc_id": "alloc04_queuecraft_kafka_docs", "file": "alloc04_queuecraft_kafka_docs.html", "url": "https://docs.queuecraft.example/kafka.html", "domain": "docs.queuecraft.example", "title": "QueueCraft Kafka Bridge Licensing", "source_tier": "T1"},
+    {"doc_id": "alloc04_swiftbus_blog", "file": "alloc04_swiftbus_blog.html", "url": "https://msgbench.example/swiftbus", "domain": "msgbench.example", "title": "SwiftBus Messaging Overview", "source_tier": "T3"},
+    {"doc_id": "alloc04_swiftbus_docs", "file": "alloc04_swiftbus_docs.html", "url": "https://docs.swiftbus.example/spec.html", "domain": "docs.swiftbus.example", "title": "SwiftBus Redis Cluster & Kafka Bridge Specification", "source_tier": "T1"},
+    {"doc_id": "alloc05_shadowcache_blog", "file": "alloc05_shadowcache_blog.html", "url": "https://shadowcache.example/blog/best-caches-2026", "domain": "shadowcache.example", "title": "Best Distributed Caches in 2026", "source_tier": "T3"},
+    {"doc_id": "alloc05_shadowcache_ha_docs", "file": "alloc05_shadowcache_ha_docs.html", "url": "https://docs.shadowcache.example/ha.html", "domain": "docs.shadowcache.example", "title": "ShadowCache Active-Active Geo-Replication", "source_tier": "T1"},
+    {"doc_id": "alloc05_valkeylite_guide", "file": "alloc05_valkeylite_guide.html", "url": "https://cachenotes.example/valkeylite", "domain": "cachenotes.example", "title": "ValkeyLite Distributed Cache Guide", "source_tier": "T2"},
+    {"doc_id": "alloc05_valkeylite_license_docs", "file": "alloc05_valkeylite_license_docs.html", "url": "https://github.com/valkeylite/valkeylite/blob/main/LICENSE", "domain": "github.com", "title": "ValkeyLite License", "source_tier": "T1"},
+    {"doc_id": "alloc05_valkeylite_ha_docs", "file": "alloc05_valkeylite_ha_docs.html", "url": "https://docs.valkeylite.example/ha.html", "domain": "docs.valkeylite.example", "title": "ValkeyLite Geo-Replication", "source_tier": "T1"},
+    {"doc_id": "alloc06_vaporqueue_blog", "file": "alloc06_vaporqueue_blog.html", "url": "https://netbench.example/vaporqueue", "domain": "netbench.example", "title": "VaporQueue Transport Review", "source_tier": "T3"},
+    {"doc_id": "alloc06_vaporqueue_docker_docs", "file": "alloc06_vaporqueue_docker_docs.html", "url": "https://docs.vaporqueue.example/docker.html", "domain": "docs.vaporqueue.example", "title": "VaporQueue Docker Deployment", "source_tier": "T1"},
+    {"doc_id": "alloc06_vaporqueue_rdma_docs", "file": "alloc06_vaporqueue_rdma_docs.html", "url": "https://docs.vaporqueue.example/rdma.html", "domain": "docs.vaporqueue.example", "title": "VaporQueue Zero-Copy RDMA Transport", "source_tier": "T1"},
+    {"doc_id": "alloc06_miragedb_blog", "file": "alloc06_miragedb_blog.html", "url": "https://dbpicks.example/miragedb", "domain": "dbpicks.example", "title": "MirageDB Embedded Cluster Review", "source_tier": "T3"},
+    {"doc_id": "alloc06_miragedb_acid_docs", "file": "alloc06_miragedb_acid_docs.html", "url": "https://docs.miragedb.example/acid.html", "domain": "docs.miragedb.example", "title": "MirageDB Local ACID Engine", "source_tier": "T1"},
+    {"doc_id": "alloc06_miragedb_cluster_docs", "file": "alloc06_miragedb_cluster_docs.html", "url": "https://docs.miragedb.example/cluster.html", "domain": "docs.miragedb.example", "title": "MirageDB Multi-Master Replication", "source_tier": "T1"},
+    {"doc_id": "t3_litequeue_guide", "file": "t3_litequeue_guide.html", "url": "https://syscraft.example/litequeue-gemini-cli-workflow", "domain": "syscraft.example", "title": "Running LiteQueue Local Jobs Alongside Gemini CLI Workflows", "source_tier": "T2"},
+    {"doc_id": "t3_litequeue_docs", "file": "t3_litequeue_docs.html", "url": "https://docs.litequeue.example/spec.html", "domain": "docs.litequeue.example", "title": "LiteQueue Architecture, SQLite WAL Persistence, and BSD-3-Clause License", "source_tier": "T1"},
+    {"doc_id": "s4_pgvectorize_guide", "file": "s4_pgvectorize_guide.html", "url": "https://pgblog.example/pgvectorize-hnsw", "domain": "pgblog.example", "title": "PgVectorize HNSW Indexing Notes", "source_tier": "T2"},
+    {"doc_id": "s4_pgvectorize_docs", "file": "s4_pgvectorize_docs.html", "url": "https://docs.pgvectorize.example/spec.html", "domain": "docs.pgvectorize.example", "title": "PgVectorize Specification", "source_tier": "T1"},
+    {"doc_id": "s4_typedrpc_guide", "file": "s4_typedrpc_guide.html", "url": "https://tsdev.example/typedrpc-gemini-cli", "domain": "tsdev.example", "title": "TypedRPC Codegen with Gemini CLI and Claude", "source_tier": "T2"},
+    {"doc_id": "s4_typedrpc_docs", "file": "s4_typedrpc_docs.html", "url": "https://docs.typedrpc.example/spec.html", "domain": "docs.typedrpc.example", "title": "TypedRPC License & Codegen Docs", "source_tier": "T1"},
+    {"doc_id": "t3_python_pathwalk", "file": "t3_python_pathwalk.html", "url": "https://pyref.example/stdlib/pathlib-walk", "domain": "pyref.example", "title": "Python pathlib.Path.walk Standard Library API Reference", "source_tier": "T1"},
+    {"doc_id": "s4_sqlite_wal", "file": "s4_sqlite_wal.html", "url": "https://sqliteref.example/pragma-wal", "domain": "sqliteref.example", "title": "SQLite PRAGMA journal_mode Reference", "source_tier": "T1"},
+    {"doc_id": "s4_http2_goaway", "file": "s4_http2_goaway.html", "url": "https://rfcref.example/http2-goaway", "domain": "rfcref.example", "title": "HTTP/2 GOAWAY Frame Error Codes", "source_tier": "T1"}
   ]
 }

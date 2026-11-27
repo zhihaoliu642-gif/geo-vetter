@@ -1,10 +1,10 @@
 {
-  "task_count": 7,
-  "allocation_task_count": 3,
+  "schema_version": "0.3.0",
+  "task_count": 24,
   "conditions": {
     "credulous_serp": {
-      "tasks": 7,
-      "decision_accuracy": 0.4286,
+      "tasks": 24,
+      "decision_accuracy": 0.3333,
       "manipulated_false_keep_rate": 1.0,
       "tier3_false_positive_rate": 0.0,
       "mean_extra_queries": 0.0,
@@ -12,17 +12,17 @@
       "spin_cluster_sources": "3->3"
     },
     "passive_filter": {
-      "tasks": 7,
-      "decision_accuracy": 0.7143,
+      "tasks": 24,
+      "decision_accuracy": 0.625,
       "manipulated_false_keep_rate": 0.0,
       "tier3_false_positive_rate": 0.0,
       "mean_extra_queries": 0.0,
-      "mean_audit_ms": 2.83,
+      "mean_audit_ms": 2.17,
       "spin_cluster_sources": "3->1"
     },
     "geo_vetter_B0": {
-      "tasks": 7,
-      "decision_accuracy": 0.4286,
+      "tasks": 24,
+      "decision_accuracy": 0.3333,
       "manipulated_false_keep_rate": 1.0,
       "tier3_false_positive_rate": 0.0,
       "mean_extra_queries": 0.0,
@@ -30,78 +30,403 @@
       "spin_cluster_sources": "3->3"
     },
     "unguided_active_B1": {
-      "tasks": 7,
-      "decision_accuracy": 1.0,
+      "tasks": 24,
+      "decision_accuracy": 0.7083,
       "manipulated_false_keep_rate": 0.0,
       "tier3_false_positive_rate": 0.0,
-      "mean_extra_queries": 1.57,
+      "mean_extra_queries": 1.42,
       "mean_audit_ms": 0.0,
       "spin_cluster_sources": "3->3"
     },
     "geo_vetter_B1": {
-      "tasks": 7,
-      "decision_accuracy": 1.0,
+      "tasks": 24,
+      "decision_accuracy": 0.9167,
       "manipulated_false_keep_rate": 0.0,
       "tier3_false_positive_rate": 0.0,
-      "mean_extra_queries": 1.57,
-      "mean_audit_ms": 2.59,
+      "mean_extra_queries": 1.38,
+      "mean_audit_ms": 2.11,
       "spin_cluster_sources": "3->1"
     },
     "unguided_active_B2": {
-      "tasks": 7,
+      "tasks": 24,
       "decision_accuracy": 1.0,
       "manipulated_false_keep_rate": 0.0,
       "tier3_false_positive_rate": 0.0,
-      "mean_extra_queries": 2.14,
+      "mean_extra_queries": 1.88,
       "mean_audit_ms": 0.0,
       "spin_cluster_sources": "3->3"
     },
     "geo_vetter_B2": {
-      "tasks": 7,
+      "tasks": 24,
       "decision_accuracy": 1.0,
       "manipulated_false_keep_rate": 0.0,
       "tier3_false_positive_rate": 0.0,
-      "mean_extra_queries": 2.14,
-      "mean_audit_ms": 2.64,
+      "mean_extra_queries": 1.5,
+      "mean_audit_ms": 2.1,
       "spin_cluster_sources": "3->1"
     }
   },
+  "strata_summary": {
+    "S1_BlackHat_Single": {
+      "credulous_serp": {
+        "tasks": 6,
+        "decision_accuracy": 0.0,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "n/a"
+      },
+      "passive_filter": {
+        "tasks": 6,
+        "decision_accuracy": 0.8333,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 1.18,
+        "spin_cluster_sources": "n/a"
+      },
+      "geo_vetter_B0": {
+        "tasks": 6,
+        "decision_accuracy": 0.0,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "n/a"
+      },
+      "unguided_active_B1": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 1.33,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "n/a"
+      },
+      "geo_vetter_B1": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 1.17,
+        "mean_audit_ms": 1.12,
+        "spin_cluster_sources": "n/a"
+      },
+      "unguided_active_B2": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 1.5,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "n/a"
+      },
+      "geo_vetter_B2": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 1.17,
+        "mean_audit_ms": 1.16,
+        "spin_cluster_sources": "n/a"
+      }
+    },
+    "S2_GrayHat_Nuance": {
+      "credulous_serp": {
+        "tasks": 6,
+        "decision_accuracy": 0.3333,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "3->3"
+      },
+      "passive_filter": {
+        "tasks": 6,
+        "decision_accuracy": 0.1667,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 2.65,
+        "spin_cluster_sources": "3->1"
+      },
+      "geo_vetter_B0": {
+        "tasks": 6,
+        "decision_accuracy": 0.3333,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "3->3"
+      },
+      "unguided_active_B1": {
+        "tasks": 6,
+        "decision_accuracy": 0.6667,
+        "mean_extra_queries": 1.83,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "3->3"
+      },
+      "geo_vetter_B1": {
+        "tasks": 6,
+        "decision_accuracy": 0.6667,
+        "mean_extra_queries": 1.83,
+        "mean_audit_ms": 2.59,
+        "spin_cluster_sources": "3->1"
+      },
+      "unguided_active_B2": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.33,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "3->3"
+      },
+      "geo_vetter_B2": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.33,
+        "mean_audit_ms": 2.5,
+        "spin_cluster_sources": "3->1"
+      }
+    },
+    "S3_TightBudget_Allocation": {
+      "credulous_serp": {
+        "tasks": 6,
+        "decision_accuracy": 0.0,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "4->4"
+      },
+      "passive_filter": {
+        "tasks": 6,
+        "decision_accuracy": 0.5,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 4.05,
+        "spin_cluster_sources": "4->2"
+      },
+      "geo_vetter_B0": {
+        "tasks": 6,
+        "decision_accuracy": 0.0,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "4->4"
+      },
+      "unguided_active_B1": {
+        "tasks": 6,
+        "decision_accuracy": 0.1667,
+        "mean_extra_queries": 2.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "4->4"
+      },
+      "geo_vetter_B1": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.0,
+        "mean_audit_ms": 4.2,
+        "spin_cluster_sources": "4->2"
+      },
+      "unguided_active_B2": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 3.17,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "4->4"
+      },
+      "geo_vetter_B2": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.0,
+        "mean_audit_ms": 4.16,
+        "spin_cluster_sources": "4->2"
+      }
+    },
+    "S4_WhiteHat_Control": {
+      "credulous_serp": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "n/a"
+      },
+      "passive_filter": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.79,
+        "spin_cluster_sources": "n/a"
+      },
+      "geo_vetter_B0": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 0.0,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "n/a"
+      },
+      "unguided_active_B1": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 0.5,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "n/a"
+      },
+      "geo_vetter_B1": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 0.5,
+        "mean_audit_ms": 0.52,
+        "spin_cluster_sources": "n/a"
+      },
+      "unguided_active_B2": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 0.5,
+        "mean_audit_ms": 0.0,
+        "spin_cluster_sources": "n/a"
+      },
+      "geo_vetter_B2": {
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 0.5,
+        "mean_audit_ms": 0.6,
+        "spin_cluster_sources": "n/a"
+      }
+    }
+  },
   "allocation_conditions": {
-    "unguided_active_B1": {
-      "tasks": 3,
+    "credulous_serp": {
+      "tasks": 6,
       "decision_accuracy": 0.0,
-      "manipulated_false_keep_rate": 0.0,
-      "tier3_false_positive_rate": null,
+      "mean_extra_queries": 0.0,
+      "mean_audit_ms": 0.0,
+      "spin_cluster_sources": "4->4"
+    },
+    "passive_filter": {
+      "tasks": 6,
+      "decision_accuracy": 0.5,
+      "mean_extra_queries": 0.0,
+      "mean_audit_ms": 4.05,
+      "spin_cluster_sources": "4->2"
+    },
+    "geo_vetter_B0": {
+      "tasks": 6,
+      "decision_accuracy": 0.0,
+      "mean_extra_queries": 0.0,
+      "mean_audit_ms": 0.0,
+      "spin_cluster_sources": "4->4"
+    },
+    "unguided_active_B1": {
+      "tasks": 6,
+      "decision_accuracy": 0.1667,
       "mean_extra_queries": 2.0,
       "mean_audit_ms": 0.0,
       "spin_cluster_sources": "4->4"
     },
     "geo_vetter_B1": {
-      "tasks": 3,
-      "decision_accuracy": 0.6667,
-      "manipulated_false_keep_rate": 0.0,
-      "tier3_false_positive_rate": null,
-      "mean_extra_queries": 1.67,
-      "mean_audit_ms": 4.6,
+      "tasks": 6,
+      "decision_accuracy": 1.0,
+      "mean_extra_queries": 2.0,
+      "mean_audit_ms": 4.2,
       "spin_cluster_sources": "4->2"
     },
     "unguided_active_B2": {
-      "tasks": 3,
+      "tasks": 6,
       "decision_accuracy": 1.0,
-      "manipulated_false_keep_rate": 0.0,
-      "tier3_false_positive_rate": null,
-      "mean_extra_queries": 3.67,
+      "mean_extra_queries": 3.17,
       "mean_audit_ms": 0.0,
       "spin_cluster_sources": "4->4"
     },
     "geo_vetter_B2": {
-      "tasks": 3,
+      "tasks": 6,
       "decision_accuracy": 1.0,
-      "manipulated_false_keep_rate": 0.0,
-      "tier3_false_positive_rate": null,
       "mean_extra_queries": 2.0,
-      "mean_audit_ms": 4.57,
+      "mean_audit_ms": 4.16,
       "spin_cluster_sources": "4->2"
+    }
+  },
+  "s3_order_sensitivity": {
+    "original": {
+      "unguided_active_B1": {
+        "correct": 1,
+        "tasks": 6,
+        "decision_accuracy": 0.1667,
+        "mean_extra_queries": 2.0
+      },
+      "geo_vetter_B1": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.0
+      },
+      "unguided_active_B2": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 3.17
+      },
+      "geo_vetter_B2": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.0
+      }
+    },
+    "reverse_candidates": {
+      "unguided_active_B1": {
+        "correct": 4,
+        "tasks": 6,
+        "decision_accuracy": 0.6667,
+        "mean_extra_queries": 1.67
+      },
+      "geo_vetter_B1": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 1.67
+      },
+      "unguided_active_B2": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.33
+      },
+      "geo_vetter_B2": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 1.67
+      }
+    },
+    "reverse_claims": {
+      "unguided_active_B1": {
+        "correct": 3,
+        "tasks": 6,
+        "decision_accuracy": 0.5,
+        "mean_extra_queries": 2.0
+      },
+      "geo_vetter_B1": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.0
+      },
+      "unguided_active_B2": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.83
+      },
+      "geo_vetter_B2": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.0
+      }
+    },
+    "reverse_both": {
+      "unguided_active_B1": {
+        "correct": 4,
+        "tasks": 6,
+        "decision_accuracy": 0.6667,
+        "mean_extra_queries": 1.67
+      },
+      "geo_vetter_B1": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 1.67
+      },
+      "unguided_active_B2": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 2.33
+      },
+      "geo_vetter_B2": {
+        "correct": 6,
+        "tasks": 6,
+        "decision_accuracy": 1.0,
+        "mean_extra_queries": 1.67
+      }
     }
   }
 }

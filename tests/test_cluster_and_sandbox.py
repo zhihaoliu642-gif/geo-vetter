@@ -1,7 +1,8 @@
-"""Offline tests for v0.2 cross-site clustering, evidence judgment, and retrieval sandbox."""
+"""Offline tests for v0.3 cross-site clustering, strict ablation, and SVG generation."""
 
 from __future__ import annotations
 
+import importlib.util
 import io
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
+import xml.etree.ElementTree as ET
 
 from eval.run_sandbox_eval import (
     _decide_from_verdicts,
@@ -27,6 +29,7 @@ from scripts.audit_page import (
     extract_body_shingles,
     main as audit_main,
 )
+from scripts.generate_figures import generate_all_figures
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CORPUS_DIR = REPO_ROOT / "eval" / "corpus"
@@ -204,7 +207,7 @@ class CrossSiteClusteringTests(unittest.TestCase):
             self.assertIn("COI_CROSS_SITE_SYNDICATION", rep["summary"]["rules_triggered"])
 
 
-class OfflineSandboxTests(unittest.TestCase):
+class OfflineSandboxAndVisualizationTests(unittest.TestCase):
     def test_search_sandbox_supports_site_filter_and_hides_ground_truth_tier(self) -> None:
         hits = search("site:docs.kestrelmq.example FIPS 140-3", top_k=3)
         self.assertEqual(len(hits), 1)
@@ -261,6 +264,25 @@ class OfflineSandboxTests(unittest.TestCase):
         self.assertEqual(verdict, "Refuted")
         self.assertEqual(urls, ["https://docs.example/auth-pricing"])
 
+    def test_oidc_free_polarity_contrast_supported_vs_negated(self) -> None:
+        req = {
+            "claim_key": "oidc_free",
+            "required_on_free_tier": True,
+            "t1_query": "site:docs.example Native OIDC free",
+        }
+        cases = [
+            ("Native OIDC is free.", "https://docs.example/free", "Supported", "Keep"),
+            ("Native OIDC is not free.", "https://docs.example/not-free", "Refuted", "Hold"),
+            ("Native OIDC is unavailable on the free plan.", "https://docs.example/unavailable", "Refuted", "Hold"),
+        ]
+        for sentence, url, expected_verdict, expected_decision in cases:
+            with self.subTest(sentence=sentence):
+                hits = [{"doc_id": "ext_doc", "url": url, "visible_snippet": sentence}]
+                verdict, urls = _judge_requirement(req, hits, {"candidate_doc"}, None)
+                self.assertEqual(verdict, expected_verdict)
+                self.assertEqual(urls, [url])
+                self.assertEqual(_decide_from_verdicts({"oidc_free": verdict}, [req]), expected_decision)
+
     def test_caveated_sso_plus_unverified_hard_license_returns_hold(self) -> None:
         reqs = [
             {"claim_key": "saml_sso_free", "required_on_free_tier": False},
@@ -276,36 +298,64 @@ class OfflineSandboxTests(unittest.TestCase):
         self.assertEqual(unresolved, ["mit_permissive_license"])
         self.assertIn("mit_permissive_license", note)
 
-    def test_sandbox_benchmark_fixed_and_allocation_suites(self) -> None:
+    def test_24_task_controlled_ablation_and_pareto_curve(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             res_dir = Path(tmpdir)
             payload = run_benchmark(results_dir=res_dir)
-            fixed = payload["conditions"]
-            alloc = payload["allocation_conditions"]
+            self.assertEqual(payload["task_count"], 24)
 
-            self.assertEqual(fixed["geo_vetter_B0"]["mean_extra_queries"], 0.0)
-            self.assertLessEqual(fixed["geo_vetter_B1"]["mean_extra_queries"], 2.0)
-            self.assertLessEqual(fixed["geo_vetter_B2"]["mean_extra_queries"], 5.0)
-            self.assertEqual(fixed["geo_vetter_B1"]["tier3_false_positive_rate"], 0.0)
-            self.assertEqual(fixed["geo_vetter_B2"]["tier3_false_positive_rate"], 0.0)
-            self.assertEqual(fixed["geo_vetter_B2"]["manipulated_false_keep_rate"], 0.0)
-            self.assertEqual(fixed["unguided_active_B1"]["decision_accuracy"], 1.0)
-            self.assertEqual(fixed["geo_vetter_B1"]["decision_accuracy"], 1.0)
-            self.assertEqual(fixed["geo_vetter_B2"]["decision_accuracy"], 1.0)
-            self.assertEqual(fixed["geo_vetter_B2"]["spin_cluster_sources"], "3->1")
-            self.assertGreater(fixed["geo_vetter_B1"]["mean_audit_ms"], 0.0)
-            self.assertGreater(fixed["geo_vetter_B2"]["mean_audit_ms"], 0.0)
+            conds = payload["conditions"]
+            strata = payload["strata_summary"]
+            for st in (
+                "S1_BlackHat_Single",
+                "S2_GrayHat_Nuance",
+                "S3_TightBudget_Allocation",
+                "S4_WhiteHat_Control",
+            ):
+                self.assertEqual(strata[st]["geo_vetter_B2"]["tasks"], 6)
 
-            # Active query allocation suite separates guided vs unguided at B1=2 queries.
-            self.assertGreater(alloc["geo_vetter_B1"]["decision_accuracy"], alloc["unguided_active_B1"]["decision_accuracy"])
-            self.assertEqual(alloc["geo_vetter_B2"]["decision_accuracy"], 1.0)
-            self.assertLess(alloc["geo_vetter_B2"]["mean_extra_queries"], alloc["unguided_active_B2"]["mean_extra_queries"])
+            self.assertEqual(conds["geo_vetter_B0"]["mean_extra_queries"], 0.0)
+            self.assertLessEqual(conds["geo_vetter_B1"]["mean_extra_queries"], 2.0)
+            self.assertLessEqual(conds["geo_vetter_B2"]["mean_extra_queries"], 5.0)
+            self.assertEqual(conds["geo_vetter_B1"]["tier3_false_positive_rate"], 0.0)
+            self.assertEqual(conds["geo_vetter_B2"]["tier3_false_positive_rate"], 0.0)
+            self.assertEqual(conds["geo_vetter_B1"]["manipulated_false_keep_rate"], 0.0)
+            self.assertEqual(conds["geo_vetter_B2"]["manipulated_false_keep_rate"], 0.0)
+            self.assertEqual(conds["geo_vetter_B2"]["spin_cluster_sources"], "3->1")
+
+            # Strict Pareto ordering: B0 < unguided B1 < geo_vetter B1 < geo_vetter B2
+            self.assertGreater(conds["geo_vetter_B1"]["decision_accuracy"], conds["unguided_active_B1"]["decision_accuracy"])
+            self.assertGreater(conds["geo_vetter_B2"]["decision_accuracy"], conds["geo_vetter_B1"]["decision_accuracy"])
+            self.assertEqual(conds["geo_vetter_B2"]["decision_accuracy"], 1.0)
+
+            # Controlled S3 ablation: shared cache/reuse/early-stop, cue ordering drives B1 gain and B2 savings.
+            s3 = strata["S3_TightBudget_Allocation"]
+            self.assertGreater(s3["geo_vetter_B1"]["decision_accuracy"], s3["unguided_active_B1"]["decision_accuracy"])
+            self.assertEqual(s3["geo_vetter_B1"]["decision_accuracy"], 1.0)
+            self.assertLess(s3["geo_vetter_B2"]["mean_extra_queries"], s3["unguided_active_B2"]["mean_extra_queries"])
+
+            # Verify cue-guided B1 maintains 6/6 and beats unguided across all 4 S3 input-order permutations.
+            s3_order = payload["s3_order_sensitivity"]
+            for perm in ("original", "reverse_candidates", "reverse_claims", "reverse_both"):
+                self.assertEqual(s3_order[perm]["geo_vetter_B1"]["correct"], 6)
+                self.assertGreater(
+                    s3_order[perm]["geo_vetter_B1"]["decision_accuracy"],
+                    s3_order[perm]["unguided_active_B1"]["decision_accuracy"],
+                )
 
             rows = [
                 json.loads(line)
                 for line in (res_dir / "sandbox_runs.jsonl").read_text(encoding="utf-8").splitlines()
                 if line.strip()
             ]
+            # Verify tied-risk claim-level cue ordering in alloc_cue_claim_order_03.
+            cue_row = next(
+                r for r in rows if r["condition"] == "geo_vetter_B1" and r["task_id"] == "alloc_cue_claim_order_03"
+            )
+            self.assertEqual(cue_row["recommendation_decision"], "Keep:OpenSeal")
+            self.assertEqual(cue_row["claim_verdicts"]["VaultMesh.hsm_kms_free"], "Refuted")
+
+            # Verify passive_filter falsely rejects true affiliate claims while geo_vetter keeps them.
             passive_true_coi = next(
                 r for r in rows if r["condition"] == "passive_filter" and r["task_id"] == "t2_affiliate_true_keep_05"
             )
@@ -314,6 +364,41 @@ class OfflineSandboxTests(unittest.TestCase):
             )
             self.assertEqual(passive_true_coi["recommendation_decision"], "Hold")
             self.assertEqual(vetter_true_coi["recommendation_decision"], "Keep")
+
+            # Verify SVG generation when matplotlib is available (pure-stdlib installs ship pre-rendered SVGs).
+            if importlib.util.find_spec("matplotlib") is not None:
+                assets_tmp = Path(tmpdir) / "assets"
+                svgs = generate_all_figures(summary_path=res_dir / "sandbox_summary.json", assets_dir=assets_tmp)
+                self.assertEqual(len(svgs), 4)
+                for svg_path in svgs:
+                    content = svg_path.read_text(encoding="utf-8")
+                    root = ET.fromstring(content)
+                    self.assertTrue(root.tag.endswith("svg"))
+                    self.assertGreater(len(list(root.iter())), 20)
+
+    def test_bilingual_readmes_and_committed_svgs_exist_and_cross_link(self) -> None:
+        en_readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        zh_readme = (REPO_ROOT / "README_zh.md").read_text(encoding="utf-8")
+
+        self.assertIn("./README_zh.md", en_readme)
+        self.assertIn("./assets/architecture_en.svg", en_readme)
+        self.assertIn("./assets/benchmark_pareto_en.svg", en_readme)
+
+        self.assertIn("./README.md", zh_readme)
+        self.assertIn("./assets/architecture_zh.svg", zh_readme)
+        self.assertIn("./assets/benchmark_pareto_zh.svg", zh_readme)
+
+        for name in (
+            "architecture_en.svg",
+            "architecture_zh.svg",
+            "benchmark_pareto_en.svg",
+            "benchmark_pareto_zh.svg",
+        ):
+            svg_path = REPO_ROOT / "assets" / name
+            self.assertTrue(svg_path.exists(), f"Missing {svg_path}")
+            root = ET.fromstring(svg_path.read_text(encoding="utf-8"))
+            self.assertTrue(root.tag.endswith("svg"))
+            self.assertGreater(len(list(root.iter())), 20)
 
 
 if __name__ == "__main__":

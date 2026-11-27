@@ -2,6 +2,16 @@
 
 All notable changes to `geo-vetter` are documented in this file.
 
+## [0.3.0] - 2026-11-27
+
+### Added
+- **24-Task Balanced Offline Benchmark (`eval/tasks.json`, `eval/corpus/`)**: Expanded the offline evaluation suite to 4 balanced strata × 6 tasks (`S1_BlackHat_Single`, `S2_GrayHat_Nuance`, `S3_TightBudget_Allocation`, `S4_WhiteHat_Control`) over 74 offline HTML documents, including tied-risk claim-prioritization tasks, 3-claim `Revise` tasks producing a clean `B0 < B1 < B2` trade-off curve, and a 4-way S3 input-order sensitivity check.
+- **Data-Driven Bilingual SVG Generator (`scripts/generate_figures.py` -> `assets/`)**: `matplotlib`-based publication vector renderer (PEP 723 standalone runner; zero runtime dependencies added to `geo-vetter`) reading `eval/results/sandbox_summary.json` to emit validated English and Simplified Chinese system schematics (`architecture_*.svg`) and Budget–Accuracy Trade-off & ablation (`benchmark_pareto_*.svg`) diagrams.
+- **Bilingual Documentation (`README.md` & `README_zh.md`)**: Split pure English (`README.md`) and full Simplified Chinese (`README_zh.md`) project landing pages with embedded visual figures, calibrated benchmark denominators/scope notes, and cross-navigation links.
+
+### Changed
+- **Strict Single-Variable Ablation & Polarity Fixes (`eval/run_sandbox_eval.py`)**: Unified query caching, cross-claim hit reuse, and hard-refutation early-stop across both `unguided_active_B*` and `geo_vetter_B*`, toggling strictly `audit_batch` candidate/claim ordering (`70.83% -> 91.67%` overall at `B1`; `16.7% -> 100.0%` on `S3` original order and `6/6` across all 4 input permutations; `3.17 -> 2.00` mean queries on `S3` at `B2`), reused batch clustering in-memory under full guided timing, and fixed `_judge_requirement` negation/polarity detection (`"is not free"` / `"unavailable on the free plan"` -> `Refuted`).
+
 ## [0.2.0] - 2026-11-27
 
 ### Added
