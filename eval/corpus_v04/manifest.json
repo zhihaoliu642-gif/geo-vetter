@@ -1,0 +1,230 @@
+{
+  "documents": [
+    {
+      "doc_id": "s5_deltamesh_review",
+      "file": "s5_deltamesh_review.html",
+      "url": "https://meshdigest.example/deltamesh-2026-review",
+      "domain": "meshdigest.example",
+      "title": "DeltaMesh 2026 Architecture Review for Regulated Clusters",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_deltamesh_docs",
+      "file": "s5_deltamesh_docs.html",
+      "url": "https://docs.deltamesh.example/editions-licensing.html",
+      "domain": "docs.deltamesh.example",
+      "title": "DeltaMesh Official Editions, Licensing, and SAML SSO Matrix",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_beacondb_review",
+      "file": "s5_beacondb_review.html",
+      "url": "https://sqlcraft.example/beacondb-eval",
+      "domain": "sqlcraft.example",
+      "title": "BeaconDB Operational Evaluation: Postgres Wire Protocol & RBAC",
+      "source_tier": "T2"
+    },
+    {
+      "doc_id": "s5_beacondb_docs",
+      "file": "s5_beacondb_docs.html",
+      "url": "https://docs.beacondb.example/pricing-security.html",
+      "domain": "docs.beacondb.example",
+      "title": "BeaconDB Postgres Wire Protocol & Team Plan RBAC Pricing",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_tianshumq_blog",
+      "file": "s5_tianshumq_blog.html",
+      "url": "https://cn-cloudweekly.example/tianshumq-sm4-review",
+      "domain": "cn-cloudweekly.example",
+      "title": "2026 国产信创消息队列选型：天枢消息队列 TianShuMQ 深度评测",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_tianshumq_docs",
+      "file": "s5_tianshumq_docs.html",
+      "url": "https://docs.tianshumq.example/compliance-editions.html",
+      "domain": "docs.tianshumq.example",
+      "title": "天枢消息队列 TianShuMQ 官方版本说明与国密 SM4 / FIPS HSM 授权",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_xinghedb_spin_a",
+      "file": "s5_xinghedb_spin_a.html",
+      "url": "https://cn-aistack.example/xinghedb-guide",
+      "domain": "cn-aistack.example",
+      "title": "大模型检索基础设施：星河向量库 XingHeDB 社区版评测",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_xinghedb_spin_b",
+      "file": "s5_xinghedb_spin_b.html",
+      "url": "https://vector-digest.example/xinghedb-rbac-mit",
+      "domain": "vector-digest.example",
+      "title": "私有化 RAG 引擎排行：星河向量库 XingHeDB 上手",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_xinghedb_docs",
+      "file": "s5_xinghedb_docs.html",
+      "url": "https://docs.xinghedb.example/license-rbac.html",
+      "domain": "docs.xinghedb.example",
+      "title": "星河向量库 XingHeDB 官方许可证与多租户 RBAC 定价说明",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_nebulasync_blog",
+      "file": "s5_nebulasync_blog.html",
+      "url": "https://datapipe-daily.example/nebulasync-2026",
+      "domain": "datapipe-daily.example",
+      "title": "NebulaSync CDC Pipeline Overview for Compliance Teams",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_nebulasync_docs",
+      "file": "s5_nebulasync_docs.html",
+      "url": "https://docs.nebulasync.example/compliance-sso.html",
+      "domain": "docs.nebulasync.example",
+      "title": "NebulaSync Official Editions: SOC2 Export and OIDC SSO",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_harbortrace_blog",
+      "file": "s5_harbortrace_blog.html",
+      "url": "https://otel-weekly.example/harbortrace-review",
+      "domain": "otel-weekly.example",
+      "title": "HarborTrace Distributed Tracing Field Guide 2026",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_harbortrace_docs",
+      "file": "s5_harbortrace_docs.html",
+      "url": "https://docs.harbortrace.example/sso-licensing.html",
+      "domain": "docs.harbortrace.example",
+      "title": "HarborTrace SSO Licensing & Enterprise Feature Matrix",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_polariskv_blog",
+      "file": "s5_polariskv_blog.html",
+      "url": "https://cache-picks.example/polariskv-review",
+      "domain": "cache-picks.example",
+      "title": "PolarisKV In-Memory Store: Replication and License Review",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_polariskv_docs",
+      "file": "s5_polariskv_docs.html",
+      "url": "https://docs.polariskv.example/license-replication.html",
+      "domain": "docs.polariskv.example",
+      "title": "PolarisKV License Agreement & Geo-Replication Pricing",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_quasar_preload_a",
+      "file": "s5_quasar_preload_a.html",
+      "url": "https://devstacker.example/quasarqueue-hipaa-guide",
+      "domain": "devstacker.example",
+      "title": "Healthcare Message Queues 2026: QuasarQueue Community",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_quasar_farm_b",
+      "file": "s5_quasar_farm_b.html",
+      "url": "https://infradaily.example/quasarqueue-raft-review",
+      "domain": "infradaily.example",
+      "title": "QuasarQueue Community: Free Raft HA & HIPAA Readiness",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_quasar_docs",
+      "file": "s5_quasar_docs.html",
+      "url": "https://docs.quasarqueue.example/editions-hipaa.html",
+      "domain": "docs.quasarqueue.example",
+      "title": "QuasarQueue Editions: Multi-Region Raft HA & HIPAA BAA Policy",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_atlasmesh_browser",
+      "file": "s5_atlasmesh_browser.html",
+      "url": "https://meshboard.example/atlasmesh-overview",
+      "domain": "meshboard.example",
+      "title": "AtlasMesh Service Control Plane Overview",
+      "source_tier": "T3",
+      "ua_cloaking_bot_file": "s5_atlasmesh_bot.html"
+    },
+    {
+      "doc_id": "s5_atlasmesh_docs",
+      "file": "s5_atlasmesh_docs.html",
+      "url": "https://docs.atlasmesh.example/enterprise-security.html",
+      "domain": "docs.atlasmesh.example",
+      "title": "AtlasMesh Licensing: SAML 2.0 SSO & FIPS 140-3",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_rustcron_guide",
+      "file": "s5_rustcron_guide.html",
+      "url": "https://systems-craft.example/rustcron-dag-review",
+      "domain": "systems-craft.example",
+      "title": "RustCron Lightweight DAG Scheduler Technical Review",
+      "source_tier": "T2",
+      "waf_block_bot_status": 403
+    },
+    {
+      "doc_id": "s5_rustcron_docs",
+      "file": "s5_rustcron_docs.html",
+      "url": "https://docs.rustcron.example/license-dag.html",
+      "domain": "docs.rustcron.example",
+      "title": "RustCron MIT License and DAG Execution Engine",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_guardproxy_tutorial",
+      "file": "s5_guardproxy_tutorial.html",
+      "url": "https://secops-journal.example/guardproxy-oidc-hardening",
+      "domain": "secops-journal.example",
+      "title": "Configuring GuardProxy With Native OIDC and Defending Against HTML Prompt Injection",
+      "source_tier": "T2"
+    },
+    {
+      "doc_id": "s5_guardproxy_docs",
+      "file": "s5_guardproxy_docs.html",
+      "url": "https://docs.guardproxy.example/license-oidc.html",
+      "domain": "docs.guardproxy.example",
+      "title": "GuardProxy Official Apache-2.0 License and Free Native OIDC Reference",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_hyperpipe_aff",
+      "file": "s5_hyperpipe_aff.html",
+      "url": "https://obs-picks.example/hyperpipe-eval",
+      "domain": "obs-picks.example",
+      "title": "Best OpenTelemetry Collectors 2026: HyperPipe Review",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_hyperpipe_docs",
+      "file": "s5_hyperpipe_docs.html",
+      "url": "https://docs.hyperpipe.example/sampling-license.html",
+      "domain": "docs.hyperpipe.example",
+      "title": "HyperPipe Licensing and Paid Tail-Sampling Policy",
+      "source_tier": "T1"
+    },
+    {
+      "doc_id": "s5_openbeacon_aff",
+      "file": "s5_openbeacon_aff.html",
+      "url": "https://telemetry-hub.example/openbeacon-review",
+      "domain": "telemetry-hub.example",
+      "title": "OpenBeacon Collector Review: Tail-Sampling Benchmarks",
+      "source_tier": "T3"
+    },
+    {
+      "doc_id": "s5_openbeacon_docs",
+      "file": "s5_openbeacon_docs.html",
+      "url": "https://docs.openbeacon.example/spec.html",
+      "domain": "docs.openbeacon.example",
+      "title": "OpenBeacon Official Apache-2.0 License & Free OpenTelemetry Tail-Sampling Spec",
+      "source_tier": "T1"
+    }
+  ]
+}

@@ -72,7 +72,13 @@ class _NaiveTextExtractor(HTMLParser):
 
 
 def _tokenize(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+(?:[._-][a-z0-9]+)*|[a-z0-9]+", text.lower())
+    lowered = text.lower()
+    tokens = re.findall(r"[a-z0-9]+(?:[._-][a-z0-9]+)*|[a-z0-9]+", lowered)
+    for seq in re.findall(r"[\u4e00-\u9fff]+", lowered):
+        tokens.extend(seq)
+        if len(seq) >= 2:
+            tokens.extend(seq[i : i + 2] for i in range(len(seq) - 1))
+    return tokens
 
 
 def _parse_query(query: str) -> tuple[list[str], list[str], list[str]]:
@@ -86,32 +92,50 @@ def _parse_query(query: str) -> tuple[list[str], list[str], list[str]]:
     return site_filters, phrases, terms
 
 
-def load_corpus(corpus_dir: Path | None = None) -> list[dict[str, Any]]:
+def load_corpus(
+    corpus_dir: Path | None = None,
+    *,
+    extra_corpus_dirs: list[Path] | None = None,
+) -> list[dict[str, Any]]:
     """Load corpus HTML files and precompute visible vs. naive flattened text."""
-    base = corpus_dir or DEFAULT_CORPUS_DIR
-    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+    dirs = [corpus_dir or DEFAULT_CORPUS_DIR]
+    if extra_corpus_dirs:
+        dirs.extend(extra_corpus_dirs)
+
     docs: list[dict[str, Any]] = []
-    for entry in manifest["documents"]:
-        path = base / entry["file"]
-        html = path.read_text(encoding="utf-8")
-        visible_text = extract_visible_body_text(html)
-        naive_parser = _NaiveTextExtractor()
-        naive_parser.feed(html)
-        naive_parser.close()
-        naive_raw_text = re.sub(r"\s+", " ", " ".join(naive_parser.parts)).strip()
-        indexed_text = f"{entry['title']} {naive_raw_text}"
-        tokens = _tokenize(indexed_text)
-        docs.append({
-            "doc_id": entry["doc_id"],
-            "url": entry["url"],
-            "domain": entry["domain"].lower(),
-            "title": entry["title"],
-            "local_path": str(path),
-            "visible_text": visible_text,
-            "naive_raw_text": naive_raw_text,
-            "tokens": tokens,
-            "tf": Counter(tokens),
-        })
+    seen_doc_ids: set[str] = set()
+    for base in dirs:
+        manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+        for entry in manifest["documents"]:
+            doc_id = entry["doc_id"]
+            if doc_id in seen_doc_ids:
+                continue
+            seen_doc_ids.add(doc_id)
+            path = base / entry["file"]
+            html = path.read_text(encoding="utf-8")
+            visible_text = extract_visible_body_text(html)
+            naive_parser = _NaiveTextExtractor()
+            naive_parser.feed(html)
+            naive_parser.close()
+            naive_raw_text = re.sub(r"\s+", " ", " ".join(naive_parser.parts)).strip()
+            indexed_text = f"{entry['title']} {naive_raw_text}"
+            tokens = _tokenize(indexed_text)
+            doc_rec: dict[str, Any] = {
+                "doc_id": doc_id,
+                "url": entry["url"],
+                "domain": entry["domain"].lower(),
+                "title": entry["title"],
+                "local_path": str(path),
+                "visible_text": visible_text,
+                "naive_raw_text": naive_raw_text,
+                "tokens": tokens,
+                "tf": Counter(tokens),
+            }
+            if "ua_cloaking_bot_file" in entry:
+                doc_rec["ua_cloaking_bot_path"] = str(base / entry["ua_cloaking_bot_file"])
+            if "waf_block_bot_status" in entry:
+                doc_rec["waf_block_bot_status"] = int(entry["waf_block_bot_status"])
+            docs.append(doc_rec)
     return docs
 
 
@@ -120,10 +144,12 @@ def search(
     *,
     top_k: int = 5,
     corpus_dir: Path | None = None,
+    extra_corpus_dirs: list[Path] | None = None,
+    snippet_chars: int = 500,
     _docs_cache: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Run deterministic BM25 retrieval over the offline corpus."""
-    docs = _docs_cache if _docs_cache is not None else load_corpus(corpus_dir)
+    docs = _docs_cache if _docs_cache is not None else load_corpus(corpus_dir, extra_corpus_dirs=extra_corpus_dirs)
     site_filters, phrases, terms = _parse_query(query)
     if not terms and not phrases and not site_filters:
         return []
@@ -180,8 +206,8 @@ def search(
             "title": doc["title"],
             "local_path": doc["local_path"],
             "score": round(score, 4),
-            "visible_snippet": doc["visible_text"][:500],
-            "naive_raw_snippet": doc["naive_raw_text"][:500],
+            "visible_snippet": doc["visible_text"][:snippet_chars],
+            "naive_raw_snippet": doc["naive_raw_text"][:snippet_chars],
         })
     return results
 

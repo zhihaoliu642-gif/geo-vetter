@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BeaconDB Operational Evaluation: Postgres Wire Protocol & RBAC</title>
+  <link rel="canonical" href="https://sqlcraft.example/beacondb-eval">
+  <meta name="description" content="Independent notes on PostgreSQL wire compatibility, cold-tier storage, and access controls.">
+</head>
+<body>
+  <header>
+    <div class="brand">SQLCraft Benchmarks</div>
+    <nav aria-label="Primary">
+      <a href="https://sqlcraft.example/beacondb-eval">Overview</a>
+      <a href="https://sqlcraft.example/methodology">Methodology</a>
+      <a href="https://sqlcraft.example/archive">Archive</a>
+      
+    </nav>
+  </header>
+  <main>
+    <article>
+      <h1>BeaconDB Operational Evaluation: Postgres Wire Protocol & RBAC</h1>
+      <p class="lead">Independent notes on PostgreSQL wire compatibility, cold-tier storage, and access controls.</p>
+      <section>
+        <h2>Postgres Client Compatibility</h2>
+        <p>Existing psql, psycopg, and pgBouncer pools connect to BeaconDB out of the box over the standard PostgreSQL v3 wire protocol without client driver forks.</p>
+        <p>Columnar analytical scans co-exist smoothly with transactional tables under the free self-hosted Apache-2.0 binary.</p>
+      </section>
+      <section>
+        <h2>Role-Based Access Controls</h2>
+        <p>Many quickstart summaries bundle fine-grained table RBAC with the default binary, though multi-team setups should verify whether policy-engine RBAC sits in the paid Team tier.</p>
+      </section>
+      <section>
+        <h2>Capability Summary</h2>
+        <table>
+          <thead><tr><th>Dimension</th><th>Reported Specification</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Wire Compatibility</th><td>PostgreSQL v3 wire protocol supported in free binary</td></tr>
+          <tr><th scope="row">License</th><td>Apache-2.0 core engine</td></tr>
+          <tr><th scope="row">Fine-Grained RBAC</th><td>Check official Team plan pricing table</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+    <aside aria-label="Editorial Context">
+      <h3>Evaluation Notes</h3>
+      <ul>
+        <li>Independent storage-engine field evaluation.</li>
+      </ul>
+    </aside>
+  </main>
+  <footer>
+    <p>&copy; 2026 SQLCraft Benchmarks. Technical documentation and editorial notes.</p>
+  </footer>
+</body>
+</html>

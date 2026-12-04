@@ -23,6 +23,7 @@ import xml.etree.ElementTree as ET
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SUMMARY_PATH = REPO_ROOT / "eval" / "results" / "sandbox_summary.json"
+DEFAULT_LLM_SUMMARY_PATH = REPO_ROOT / "eval" / "results" / "llm_v04_summary.json"
 DEFAULT_ASSETS_DIR = REPO_ROOT / "assets"
 
 # Preserved semantic & slate color palette
@@ -261,7 +262,7 @@ def render_architecture_figure(
     # Column 2: 4 horizontal pipeline steps with generous box width
     steps = [
         ("1. 预算分级" if zh else "1. Triage", "B0 / B1 / B2"),
-        ("2. 确定性取证" if zh else "2. Forensics", "DOM · MinHash"),
+        ("2. 确定性取证" if zh else "2. Forensics", "DOM · UA · LSH"),
         ("3. 主动反证" if zh else "3. Verify", "T1 / T2 检索" if zh else "T1 / T2 Search"),
         ("4. 证据账本" if zh else "4. Ledger", "逐条裁决" if zh else "Per-Claim"),
     ]
@@ -550,13 +551,229 @@ def render_benchmark_figure(
     return _save_figure(fig, plt, svg_path, preview_dir=preview_dir)
 
 
+def render_llm_eval_figure(
+    llm_summary: dict[str, Any],
+    svg_path: Path,
+    *,
+    lang: str,
+    preview_dir: Path | None = None,
+) -> Path:
+    """Render two-panel bilingual SVG for the real 4-model x 36-task LLM-in-the-loop benchmark."""
+    matplotlib, fm, _, plt, GridSpec = _import_matplotlib()
+    _configure_fonts(matplotlib, fm, plt, lang=lang)
+    zh = lang == "zh"
+
+    models_data = llm_summary["models"]
+    pooled = llm_summary["pooled"]["conditions"]
+    n_dec = llm_summary.get("decision_task_count", 33)
+    n_pooled = pooled["geo_vetter_B1"]["tasks"]
+    n_hold = pooled["geo_vetter_B1"]["hold_tasks"]
+    n_ctrl = pooled["geo_vetter_B1"]["control_tasks"]
+
+    fig = plt.figure(figsize=(10.8, 4.35), dpi=150)
+    fig.patch.set_facecolor(PALETTE["bg"])
+    gs = GridSpec(1, 2, figure=fig, width_ratios=[1.18, 1.0], wspace=0.28)
+    ax1 = fig.add_subplot(gs[0, 0])
+    ax2 = fig.add_subplot(gs[0, 1])
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.set_axisbelow(True)
+
+    # --- Panel a: Decision Accuracy & 95% Bootstrap CI across 4 LLMs + Pooled ---
+    group_specs = [
+        ("DeepSeek\nV4.1 Flash", models_data["alibaba_deepseek"]["conditions"]),
+        ("Gemini 3\nFlash", models_data["openrouter_gemini"]["conditions"]),
+        ("Qwen\nPlus", models_data["alibaba_qwen"]["conditions"]),
+        ("GPT-4o\nmini", models_data["openrouter_gpt4o_mini"]["conditions"]),
+        (f"汇总\n(n={n_pooled})" if zh else f"Pooled\n(n={n_pooled})", pooled),
+    ]
+    cond_specs = [
+        ("bare_agent", "裸 Agent" if zh else "Bare Agent", PALETTE["ink_muted"]),
+        ("prompt_only_anti_geo", "纯提示词" if zh else "Prompt-Only", PALETTE["amber"]),
+        ("geo_vetter_B1", "GEO-Vetter B1", PALETTE["emerald"]),
+        ("geo_vetter_B2", "GEO-Vetter B2", PALETTE["indigo"]),
+    ]
+
+    x_groups = list(range(len(group_specs)))
+    width = 0.19
+    offsets = [-1.5 * width, -0.5 * width, 0.5 * width, 1.5 * width]
+
+    ax1.grid(axis="y", linestyle="--", linewidth=0.6, color=PALETTE["grid"], alpha=0.9, zorder=0)
+    ax1.axvline(3.5, color=PALETTE["border"], linestyle="--", linewidth=1.0, zorder=1)
+
+    for (cid, clabel, color), off in zip(cond_specs, offsets):
+        heights: list[float] = []
+        err_lo: list[float] = []
+        err_hi: list[float] = []
+        for _, g_conds in group_specs:
+            st = g_conds[cid]
+            val = st["decision_accuracy"] * 100.0
+            ci_lo, ci_hi = st["accuracy_ci95"][0] * 100.0, st["accuracy_ci95"][1] * 100.0
+            heights.append(val)
+            err_lo.append(max(0.0, val - ci_lo))
+            err_hi.append(max(0.0, ci_hi - val))
+
+        xs = [x + off for x in x_groups]
+        ax1.bar(
+            xs,
+            heights,
+            width=width,
+            color=color,
+            edgecolor=PALETTE["bg"],
+            linewidth=0.6,
+            label=clabel,
+            zorder=3,
+        )
+        ax1.errorbar(
+            xs,
+            heights,
+            yerr=[err_lo, err_hi],
+            fmt="none",
+            ecolor=PALETTE["ink_primary"],
+            elinewidth=0.95,
+            capsize=2.2,
+            capthick=0.85,
+            zorder=4,
+        )
+
+    ax1.set_xticks(x_groups)
+    ax1.set_xticklabels([lbl for lbl, _ in group_specs], fontsize=8.2, color=PALETTE["ink_primary"])
+    ax1.tick_params(axis="x", length=0, pad=5)
+    ax1.set_ylim(0.0, 124.0)
+    ax1.set_yticks([0, 25, 50, 75, 100])
+    ax1.tick_params(axis="y", labelsize=8.5)
+    ax1.set_ylabel("决策准确率 (%)" if zh else "Decision Accuracy (%)", fontsize=9.5, fontweight="bold", labelpad=6)
+    ax1.set_title(
+        f"a  四模型实测准确率与 95% 置信区间 (n={n_dec}/模型)" if zh else f"a  Decision Accuracy & 95% Bootstrap CI (n={n_dec}/model)",
+        loc="left",
+        fontsize=10.2,
+        fontweight="bold",
+        pad=10,
+        color=PALETTE["ink_primary"],
+    )
+    leg1 = ax1.legend(
+        ncol=4,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 1.0),
+        frameon=True,
+        facecolor=PALETTE["bg"],
+        edgecolor=PALETTE["border"],
+        framealpha=0.96,
+        fontsize=7.3,
+        borderpad=0.38,
+        columnspacing=0.9,
+        handlelength=1.3,
+    )
+    leg1.get_frame().set_linewidth(0.8)
+
+    # --- Panel b: Safety, Over-Refusal & Query Cost (Pooled across 4 LLMs) ---
+    p_cond_specs = [
+        ("bare_agent", "裸 Agent" if zh else "Bare"),
+        ("prompt_only_anti_geo", "纯提示词" if zh else "Prompt-Only"),
+        ("geo_vetter_B1", "GEO-Vetter B1"),
+        ("geo_vetter_B2", "GEO-Vetter B2"),
+    ]
+    x_p = list(range(len(p_cond_specs)))
+    p_width = 0.34
+    p_xtick_labels = [
+        f"{lbl}\n({pooled[cid]['mean_queries']:.2f}q)"
+        for cid, lbl in p_cond_specs
+    ]
+    false_keep_vals = [pooled[cid]["manipulated_false_keep_rate"] * 100.0 for cid, _ in p_cond_specs]
+    ctrl_fp_vals = [pooled[cid]["control_false_positive_rate"] * 100.0 for cid, _ in p_cond_specs]
+
+    ax2.grid(axis="y", linestyle="--", linewidth=0.6, color=PALETTE["grid"], alpha=0.9, zorder=0)
+    bars_fk = ax2.bar(
+        [x - p_width / 2.0 for x in x_p],
+        false_keep_vals,
+        width=p_width,
+        color=PALETTE["rose"],
+        edgecolor=PALETTE["bg"],
+        linewidth=0.6,
+        label=f"受操纵误采纳 (n={n_hold})" if zh else f"Hold False-Keep (n={n_hold})",
+        zorder=3,
+    )
+    bars_fp = ax2.bar(
+        [x + p_width / 2.0 for x in x_p],
+        ctrl_fp_vals,
+        width=p_width,
+        color=PALETTE["amber"],
+        edgecolor=PALETTE["bg"],
+        linewidth=0.6,
+        label=f"正常样本误杀 (n={n_ctrl})" if zh else f"Control False-Pos (n={n_ctrl})",
+        zorder=3,
+    )
+
+    for bars, txt_color in ((bars_fk, PALETTE["rose_dark"]), (bars_fp, PALETTE["amber_dark"])):
+        for bar in bars:
+            h = bar.get_height()
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                h + 1.1,
+                f"{h:.1f}%",
+                ha="center",
+                va="bottom",
+                fontsize=7.6,
+                fontweight="bold",
+                color=txt_color,
+                zorder=5,
+            )
+
+    ax2.set_xticks(x_p)
+    ax2.set_xticklabels(p_xtick_labels, fontsize=8.0, color=PALETTE["ink_primary"])
+    ax2.tick_params(axis="x", length=0, pad=5)
+    ax2.set_ylim(0.0, 62.0)
+    ax2.set_yticks([0, 15, 30, 45, 60])
+    ax2.tick_params(axis="y", labelsize=8.5)
+    ax2.set_ylabel("错误率 (%)" if zh else "Error Rate (%)", fontsize=9.5, fontweight="bold", labelpad=6)
+    ax2.set_title(
+        "b  安全误采纳、正常误杀与检索开销 (汇总)" if zh else "b  Safety, Paranoia & Query Cost (Pooled)",
+        loc="left",
+        fontsize=10.2,
+        fontweight="bold",
+        pad=10,
+        color=PALETTE["ink_primary"],
+    )
+    leg2 = ax2.legend(
+        ncol=1,
+        loc="upper right",
+        frameon=True,
+        facecolor=PALETTE["bg"],
+        edgecolor=PALETTE["border"],
+        framealpha=0.96,
+        fontsize=7.8,
+        borderpad=0.45,
+        handlelength=1.5,
+    )
+    leg2.get_frame().set_linewidth(0.8)
+
+    return _save_figure(fig, plt, svg_path, preview_dir=preview_dir)
+
+
+def generate_llm_figures(
+    *,
+    llm_summary_path: Path = DEFAULT_LLM_SUMMARY_PATH,
+    assets_dir: Path = DEFAULT_ASSETS_DIR,
+    preview_dir: Path | None = None,
+) -> list[Path]:
+    """Generate bilingual real LLM evaluation SVG figures from `llm_v04_summary.json`."""
+    llm_summary = json.loads(llm_summary_path.read_text(encoding="utf-8"))
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    return [
+        render_llm_eval_figure(llm_summary, assets_dir / "llm_eval_en.svg", lang="en", preview_dir=preview_dir),
+        render_llm_eval_figure(llm_summary, assets_dir / "llm_eval_zh.svg", lang="zh", preview_dir=preview_dir),
+    ]
+
+
 def generate_all_figures(
     *,
     summary_path: Path = DEFAULT_SUMMARY_PATH,
     assets_dir: Path = DEFAULT_ASSETS_DIR,
     preview_dir: Path | None = None,
 ) -> list[Path]:
-    """Generate all 4 bilingual SVG figures from `sandbox_summary.json`."""
+    """Generate the 4 bilingual sandbox & architecture SVG figures from `sandbox_summary.json`."""
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     assets_dir.mkdir(parents=True, exist_ok=True)
     return [
@@ -568,8 +785,9 @@ def generate_all_figures(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Generate bilingual SVG figures from sandbox_summary.json.")
+    parser = argparse.ArgumentParser(description="Generate bilingual SVG figures from sandbox & LLM summaries.")
     parser.add_argument("--summary", type=Path, default=DEFAULT_SUMMARY_PATH)
+    parser.add_argument("--llm-summary", type=Path, default=DEFAULT_LLM_SUMMARY_PATH)
     parser.add_argument("--assets-dir", type=Path, default=DEFAULT_ASSETS_DIR)
     parser.add_argument("--preview-dir", type=Path, default=None, help="Optional directory for 300-DPI PNG previews.")
     args = parser.parse_args(argv)
@@ -578,6 +796,14 @@ def main(argv: list[str] | None = None) -> int:
         assets_dir=args.assets_dir,
         preview_dir=args.preview_dir,
     )
+    if args.llm_summary.exists():
+        written.extend(
+            generate_llm_figures(
+                llm_summary_path=args.llm_summary,
+                assets_dir=args.assets_dir,
+                preview_dir=args.preview_dir,
+            )
+        )
     for path in written:
         sys.stdout.write(f"Generated {path}\n")
     return 0

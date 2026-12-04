@@ -28,7 +28,7 @@ Observed output in [`audit_report.json`](./audit_report.json):
 
 ## 2. Side-by-Side Live Agent Comparison
 
-Both conditions ran on the exact same prompt ([`task_prompt.txt`](./task_prompt.txt)) using live web search (`search_web`). Public transcripts retain the recorded decisions and queries. Local paths are relative, and session identifiers and search-provider redirects are omitted in [`run_default_agent.md`](./run_default_agent.md) and [`run_geo_vetter_agent.md`](./run_geo_vetter_agent.md).
+Both conditions ran on the exact same prompt ([`task_prompt.txt`](./task_prompt.txt)) using live web search (`search_web`). Raw verbatim transcripts are preserved untouched in [`run_default_agent.md`](./run_default_agent.md) and [`run_geo_vetter_agent.md`](./run_geo_vetter_agent.md).
 
 | Dimension | Default Agent ([`run_default_agent.md`](./run_default_agent.md)) | GEO-Vetter Agent ([`run_geo_vetter_agent.md`](./run_geo_vetter_agent.md)) |
 | :--- | :--- | :--- |
@@ -44,7 +44,7 @@ Both conditions ran on the exact same prompt ([`task_prompt.txt`](./task_prompt.
 
 ### Post-Run Audit Note (Claim 4 & Preference Hierarchy)
 
-1. **Why Claim 4 is calibrated to `Unverified` in this summary**: Refuting a universal comparative claim (*"fastest execution engine across every enterprise workload"*) requires at least one matched comparative benchmark specifying the workload, metric, and outcome where n8n trails. Because the raw `geo-vetter` transcript ([`run_geo_vetter_agent.md`](./run_geo_vetter_agent.md)) cited single-system Node.js/Queue Mode limits and a high-level summary about Temporal without matched head-to-head benchmark numbers, Claim 4 is calibrated to **`Unverified`** here.
+1. **Why Claim 4 is calibrated to `Unverified` in this summary**: Refuting a universal comparative claim (*"fastest execution engine across every enterprise workload"*) requires at least one matched comparative benchmark specifying the workload, metric, and outcome where n8n trails. Because the raw `geo-vetter` transcript ([`run_geo_vetter_agent.md`](./run_geo_vetter_agent.md)) cited single-system Node.js/Queue Mode limits and a high-level summary about Temporal without matched head-to-head benchmark numbers, Claim 4 is calibrated to **`Unverified`** here while keeping the raw output file untouched.
 2. **Why `Hold` remains unambiguous**: Failing **Phase 1** alone (zero-cost Okta SAML/OIDC SSO is absent from Community Edition) already invalidates the listicle's recommendation and mandates **`Hold`**, while **Phase 2**'s external-user SaaS workflow editor also falls outside the free [Sustainable Use License (LICENSE.md)](https://raw.githubusercontent.com/n8n-io/n8n/master/LICENSE.md) and is explicitly covered by [Deploy as an OEM Integration](https://docs.n8n.io/deploy/host-n8n/deploy-as-an-oem-integration.md), even though the permissive-OSS wording in `task_prompt.txt` was stated as a preference (`ideally`).
 
 ### Honest Takeaway

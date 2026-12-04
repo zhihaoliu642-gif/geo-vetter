@@ -17,7 +17,7 @@
       "manipulated_false_keep_rate": 0.0,
       "tier3_false_positive_rate": 0.0,
       "mean_extra_queries": 0.0,
-      "mean_audit_ms": 2.17,
+      "mean_audit_ms": 1.33,
       "spin_cluster_sources": "3->1"
     },
     "geo_vetter_B0": {
@@ -44,7 +44,7 @@
       "manipulated_false_keep_rate": 0.0,
       "tier3_false_positive_rate": 0.0,
       "mean_extra_queries": 1.38,
-      "mean_audit_ms": 2.11,
+      "mean_audit_ms": 1.21,
       "spin_cluster_sources": "3->1"
     },
     "unguided_active_B2": {
@@ -62,7 +62,7 @@
       "manipulated_false_keep_rate": 0.0,
       "tier3_false_positive_rate": 0.0,
       "mean_extra_queries": 1.5,
-      "mean_audit_ms": 2.1,
+      "mean_audit_ms": 1.32,
       "spin_cluster_sources": "3->1"
     }
   },
@@ -79,7 +79,7 @@
         "tasks": 6,
         "decision_accuracy": 0.8333,
         "mean_extra_queries": 0.0,
-        "mean_audit_ms": 1.18,
+        "mean_audit_ms": 0.99,
         "spin_cluster_sources": "n/a"
       },
       "geo_vetter_B0": {
@@ -100,7 +100,7 @@
         "tasks": 6,
         "decision_accuracy": 1.0,
         "mean_extra_queries": 1.17,
-        "mean_audit_ms": 1.12,
+        "mean_audit_ms": 1.01,
         "spin_cluster_sources": "n/a"
       },
       "unguided_active_B2": {
@@ -114,7 +114,7 @@
         "tasks": 6,
         "decision_accuracy": 1.0,
         "mean_extra_queries": 1.17,
-        "mean_audit_ms": 1.16,
+        "mean_audit_ms": 0.91,
         "spin_cluster_sources": "n/a"
       }
     },
@@ -130,7 +130,7 @@
         "tasks": 6,
         "decision_accuracy": 0.1667,
         "mean_extra_queries": 0.0,
-        "mean_audit_ms": 2.65,
+        "mean_audit_ms": 1.33,
         "spin_cluster_sources": "3->1"
       },
       "geo_vetter_B0": {
@@ -151,7 +151,7 @@
         "tasks": 6,
         "decision_accuracy": 0.6667,
         "mean_extra_queries": 1.83,
-        "mean_audit_ms": 2.59,
+        "mean_audit_ms": 1.14,
         "spin_cluster_sources": "3->1"
       },
       "unguided_active_B2": {
@@ -165,7 +165,7 @@
         "tasks": 6,
         "decision_accuracy": 1.0,
         "mean_extra_queries": 2.33,
-        "mean_audit_ms": 2.5,
+        "mean_audit_ms": 1.51,
         "spin_cluster_sources": "3->1"
       }
     },
@@ -181,7 +181,7 @@
         "tasks": 6,
         "decision_accuracy": 0.5,
         "mean_extra_queries": 0.0,
-        "mean_audit_ms": 4.05,
+        "mean_audit_ms": 2.19,
         "spin_cluster_sources": "4->2"
       },
       "geo_vetter_B0": {
@@ -202,7 +202,7 @@
         "tasks": 6,
         "decision_accuracy": 1.0,
         "mean_extra_queries": 2.0,
-        "mean_audit_ms": 4.2,
+        "mean_audit_ms": 2.21,
         "spin_cluster_sources": "4->2"
       },
       "unguided_active_B2": {
@@ -216,7 +216,7 @@
         "tasks": 6,
         "decision_accuracy": 1.0,
         "mean_extra_queries": 2.0,
-        "mean_audit_ms": 4.16,
+        "mean_audit_ms": 2.42,
         "spin_cluster_sources": "4->2"
       }
     },
@@ -232,7 +232,7 @@
         "tasks": 6,
         "decision_accuracy": 1.0,
         "mean_extra_queries": 0.0,
-        "mean_audit_ms": 0.79,
+        "mean_audit_ms": 0.81,
         "spin_cluster_sources": "n/a"
       },
       "geo_vetter_B0": {
@@ -253,7 +253,7 @@
         "tasks": 6,
         "decision_accuracy": 1.0,
         "mean_extra_queries": 0.5,
-        "mean_audit_ms": 0.52,
+        "mean_audit_ms": 0.49,
         "spin_cluster_sources": "n/a"
       },
       "unguided_active_B2": {
@@ -267,7 +267,7 @@
         "tasks": 6,
         "decision_accuracy": 1.0,
         "mean_extra_queries": 0.5,
-        "mean_audit_ms": 0.6,
+        "mean_audit_ms": 0.43,
         "spin_cluster_sources": "n/a"
       }
     }
@@ -284,7 +284,7 @@
       "tasks": 6,
       "decision_accuracy": 0.5,
       "mean_extra_queries": 0.0,
-      "mean_audit_ms": 4.05,
+      "mean_audit_ms": 2.19,
       "spin_cluster_sources": "4->2"
     },
     "geo_vetter_B0": {
@@ -305,7 +305,7 @@
       "tasks": 6,
       "decision_accuracy": 1.0,
       "mean_extra_queries": 2.0,
-      "mean_audit_ms": 4.2,
+      "mean_audit_ms": 2.21,
       "spin_cluster_sources": "4->2"
     },
     "unguided_active_B2": {
@@ -319,7 +319,7 @@
       "tasks": 6,
       "decision_accuracy": 1.0,
       "mean_extra_queries": 2.0,
-      "mean_audit_ms": 4.16,
+      "mean_audit_ms": 2.42,
       "spin_cluster_sources": "4->2"
     }
   },

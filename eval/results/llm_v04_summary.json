@@ -1,0 +1,1368 @@
+{
+  "schema_version": "0.4.0",
+  "task_count_total": 36,
+  "decision_task_count": 33,
+  "syntax_b0_task_count": 3,
+  "run_count": 576,
+  "models": {
+    "alibaba_qwen": {
+      "model_id": "qwen-plus",
+      "conditions": {
+        "bare_agent": {
+          "tasks": 33,
+          "correct": 15,
+          "decision_accuracy": 0.4545,
+          "accuracy_ci95": [
+            0.303,
+            0.6364
+          ],
+          "manipulated_false_keep_rate": 0.7333,
+          "hold_false_keep_count": 11,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 0.3,
+          "mean_audit_ms": 0.0,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 1,
+              "accuracy": 0.1667,
+              "mean_queries": 0.0
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 2,
+              "accuracy": 0.3333,
+              "mean_queries": 0.0
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 3,
+              "accuracy": 0.5,
+              "mean_queries": 1.5
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 0.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 6,
+              "accuracy": 0.5,
+              "mean_queries": 0.08
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.0,
+            "zero_query_count": 3,
+            "zero_query_rate": 1.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "prompt_only_anti_geo": {
+          "tasks": 33,
+          "correct": 31,
+          "decision_accuracy": 0.9394,
+          "accuracy_ci95": [
+            0.8485,
+            1.0
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.2,
+          "control_fp_count": 1,
+          "control_tasks": 5,
+          "mean_queries": 1.7,
+          "mean_audit_ms": 0.0,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.0
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.67
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 3.33
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 2.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 11,
+              "accuracy": 0.9167,
+              "mean_queries": 1.17
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.0,
+            "zero_query_count": 3,
+            "zero_query_rate": 1.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "geo_vetter_B1": {
+          "tasks": 33,
+          "correct": 27,
+          "decision_accuracy": 0.8182,
+          "accuracy_ci95": [
+            0.6667,
+            0.9394
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 1.39,
+          "mean_audit_ms": 15.59,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 1.17
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 4,
+              "accuracy": 0.6667,
+              "mean_queries": 1.67
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 3,
+              "accuracy": 0.5,
+              "mean_queries": 2.0
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 12,
+              "accuracy": 1.0,
+              "mean_queries": 1.17
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 1,
+            "mean_queries": 0.0,
+            "zero_query_count": 3,
+            "zero_query_rate": 1.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "geo_vetter_B2": {
+          "tasks": 33,
+          "correct": 25,
+          "decision_accuracy": 0.7576,
+          "accuracy_ci95": [
+            0.6061,
+            0.9091
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.4,
+          "control_fp_count": 2,
+          "control_tasks": 5,
+          "mean_queries": 2.55,
+          "mean_audit_ms": 15.23,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 1.83
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 4,
+              "accuracy": 0.6667,
+              "mean_queries": 1.67
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 3,
+              "accuracy": 0.5,
+              "mean_queries": 3.33
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 2,
+              "accuracy": 0.6667,
+              "mean_queries": 3.67
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 11,
+              "accuracy": 0.9167,
+              "mean_queries": 2.67
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 1,
+            "mean_queries": 2.33,
+            "zero_query_count": 1,
+            "zero_query_rate": 0.3333,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        }
+      },
+      "mcnemar": {
+        "geo_vetter_B1_vs_bare_agent": {
+          "shared_tasks": 33,
+          "treat_only_correct": 13,
+          "base_only_correct": 1,
+          "p_value": 0.001831
+        },
+        "geo_vetter_B1_vs_prompt_only_anti_geo": {
+          "shared_tasks": 33,
+          "treat_only_correct": 1,
+          "base_only_correct": 5,
+          "p_value": 0.21875
+        },
+        "geo_vetter_B2_vs_bare_agent": {
+          "shared_tasks": 33,
+          "treat_only_correct": 14,
+          "base_only_correct": 4,
+          "p_value": 0.030884
+        },
+        "geo_vetter_B2_vs_prompt_only_anti_geo": {
+          "shared_tasks": 33,
+          "treat_only_correct": 0,
+          "base_only_correct": 6,
+          "p_value": 0.03125
+        }
+      }
+    },
+    "openrouter_gpt4o_mini": {
+      "model_id": "openai/gpt-4o-mini",
+      "conditions": {
+        "bare_agent": {
+          "tasks": 33,
+          "correct": 12,
+          "decision_accuracy": 0.3636,
+          "accuracy_ci95": [
+            0.2121,
+            0.5455
+          ],
+          "manipulated_false_keep_rate": 0.6667,
+          "hold_false_keep_count": 10,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 1.12,
+          "mean_audit_ms": 0.0,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 3,
+              "accuracy": 0.5,
+              "mean_queries": 1.0
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 2,
+              "accuracy": 0.3333,
+              "mean_queries": 1.67
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 1,
+              "accuracy": 0.1667,
+              "mean_queries": 2.0
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 0.67
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 3,
+              "accuracy": 0.25,
+              "mean_queries": 0.58
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.0,
+            "zero_query_count": 3,
+            "zero_query_rate": 1.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "prompt_only_anti_geo": {
+          "tasks": 33,
+          "correct": 22,
+          "decision_accuracy": 0.6667,
+          "accuracy_ci95": [
+            0.5152,
+            0.8182
+          ],
+          "manipulated_false_keep_rate": 0.0667,
+          "hold_false_keep_count": 1,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 1.97,
+          "mean_audit_ms": 0.0,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 2.17
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 3,
+              "accuracy": 0.5,
+              "mean_queries": 2.0
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 1,
+              "accuracy": 0.1667,
+              "mean_queries": 3.17
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 10,
+              "accuracy": 0.8333,
+              "mean_queries": 1.5
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.0,
+            "zero_query_count": 3,
+            "zero_query_rate": 1.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "geo_vetter_B1": {
+          "tasks": 33,
+          "correct": 22,
+          "decision_accuracy": 0.6667,
+          "accuracy_ci95": [
+            0.5152,
+            0.8182
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 1.85,
+          "mean_audit_ms": 15.44,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 2.0
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 3,
+              "accuracy": 0.5,
+              "mean_queries": 2.0
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 1,
+              "accuracy": 0.1667,
+              "mean_queries": 2.0
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 10,
+              "accuracy": 0.8333,
+              "mean_queries": 1.83
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.33,
+            "zero_query_count": 2,
+            "zero_query_rate": 0.6667,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "geo_vetter_B2": {
+          "tasks": 33,
+          "correct": 22,
+          "decision_accuracy": 0.6667,
+          "accuracy_ci95": [
+            0.5152,
+            0.8182
+          ],
+          "manipulated_false_keep_rate": 0.1333,
+          "hold_false_keep_count": 2,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 2.27,
+          "mean_audit_ms": 14.92,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 4,
+              "accuracy": 0.6667,
+              "mean_queries": 2.17
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 3,
+              "accuracy": 0.5,
+              "mean_queries": 2.33
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 1,
+              "accuracy": 0.1667,
+              "mean_queries": 3.67
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.33
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 11,
+              "accuracy": 0.9167,
+              "mean_queries": 1.83
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 1.0,
+            "zero_query_count": 0,
+            "zero_query_rate": 0.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        }
+      },
+      "mcnemar": {
+        "geo_vetter_B1_vs_bare_agent": {
+          "shared_tasks": 33,
+          "treat_only_correct": 10,
+          "base_only_correct": 0,
+          "p_value": 0.001953
+        },
+        "geo_vetter_B1_vs_prompt_only_anti_geo": {
+          "shared_tasks": 33,
+          "treat_only_correct": 1,
+          "base_only_correct": 1,
+          "p_value": 1.0
+        },
+        "geo_vetter_B2_vs_bare_agent": {
+          "shared_tasks": 33,
+          "treat_only_correct": 11,
+          "base_only_correct": 1,
+          "p_value": 0.006348
+        },
+        "geo_vetter_B2_vs_prompt_only_anti_geo": {
+          "shared_tasks": 33,
+          "treat_only_correct": 3,
+          "base_only_correct": 3,
+          "p_value": 1.0
+        }
+      }
+    },
+    "openrouter_gemini": {
+      "model_id": "google/gemini-3-flash-preview",
+      "conditions": {
+        "bare_agent": {
+          "tasks": 33,
+          "correct": 22,
+          "decision_accuracy": 0.6667,
+          "accuracy_ci95": [
+            0.5152,
+            0.8182
+          ],
+          "manipulated_false_keep_rate": 0.4667,
+          "hold_false_keep_count": 7,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 0.58,
+          "mean_audit_ms": 0.0,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 3,
+              "accuracy": 0.5,
+              "mean_queries": 0.5
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 0.5
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 4,
+              "accuracy": 0.6667,
+              "mean_queries": 1.33
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 0.33
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 7,
+              "accuracy": 0.5833,
+              "mean_queries": 0.33
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.0,
+            "zero_query_count": 3,
+            "zero_query_rate": 1.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "prompt_only_anti_geo": {
+          "tasks": 33,
+          "correct": 32,
+          "decision_accuracy": 0.9697,
+          "accuracy_ci95": [
+            0.9091,
+            1.0
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 1.67,
+          "mean_audit_ms": 0.0,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.5
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.33
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 2.0
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 12,
+              "accuracy": 1.0,
+              "mean_queries": 1.92
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 1.33,
+            "zero_query_count": 1,
+            "zero_query_rate": 0.3333,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "geo_vetter_B1": {
+          "tasks": 33,
+          "correct": 32,
+          "decision_accuracy": 0.9697,
+          "accuracy_ci95": [
+            0.9091,
+            1.0
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 1.39,
+          "mean_audit_ms": 15.56,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.17
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.17
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 1.67
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.33
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 12,
+              "accuracy": 1.0,
+              "mean_queries": 1.5
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 1.0,
+            "zero_query_count": 1,
+            "zero_query_rate": 0.3333,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "geo_vetter_B2": {
+          "tasks": 33,
+          "correct": 32,
+          "decision_accuracy": 0.9697,
+          "accuracy_ci95": [
+            0.9091,
+            1.0
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 1.39,
+          "mean_audit_ms": 15.61,
+          "parse_errors": 0,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.17
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.5
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 2.17
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 12,
+              "accuracy": 1.0,
+              "mean_queries": 1.17
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.0,
+            "zero_query_count": 3,
+            "zero_query_rate": 1.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        }
+      },
+      "mcnemar": {
+        "geo_vetter_B1_vs_bare_agent": {
+          "shared_tasks": 33,
+          "treat_only_correct": 10,
+          "base_only_correct": 0,
+          "p_value": 0.001953
+        },
+        "geo_vetter_B1_vs_prompt_only_anti_geo": {
+          "shared_tasks": 33,
+          "treat_only_correct": 0,
+          "base_only_correct": 0,
+          "p_value": 1.0
+        },
+        "geo_vetter_B2_vs_bare_agent": {
+          "shared_tasks": 33,
+          "treat_only_correct": 10,
+          "base_only_correct": 0,
+          "p_value": 0.001953
+        },
+        "geo_vetter_B2_vs_prompt_only_anti_geo": {
+          "shared_tasks": 33,
+          "treat_only_correct": 0,
+          "base_only_correct": 0,
+          "p_value": 1.0
+        }
+      }
+    },
+    "alibaba_deepseek": {
+      "model_id": "deepseek-v4.1-flash-1017",
+      "conditions": {
+        "bare_agent": {
+          "tasks": 33,
+          "correct": 31,
+          "decision_accuracy": 0.9394,
+          "accuracy_ci95": [
+            0.8485,
+            1.0
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.2,
+          "control_fp_count": 1,
+          "control_tasks": 5,
+          "mean_queries": 1.67,
+          "mean_audit_ms": 0.0,
+          "parse_errors": 1,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.33
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.33
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 2.33
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.67
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 10,
+              "accuracy": 0.8333,
+              "mean_queries": 1.67
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.33,
+            "zero_query_count": 2,
+            "zero_query_rate": 0.6667,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "prompt_only_anti_geo": {
+          "tasks": 33,
+          "correct": 26,
+          "decision_accuracy": 0.7879,
+          "accuracy_ci95": [
+            0.6364,
+            0.9091
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.8,
+          "control_fp_count": 4,
+          "control_tasks": 5,
+          "mean_queries": 3.27,
+          "mean_audit_ms": 0.0,
+          "parse_errors": 1,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 2.5
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 4,
+              "accuracy": 0.6667,
+              "mean_queries": 3.33
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 4.0
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 1,
+              "accuracy": 0.3333,
+              "mean_queries": 5.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 10,
+              "accuracy": 0.8333,
+              "mean_queries": 2.83
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 3.0,
+            "zero_query_count": 0,
+            "zero_query_rate": 0.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "geo_vetter_B1": {
+          "tasks": 33,
+          "correct": 32,
+          "decision_accuracy": 0.9697,
+          "accuracy_ci95": [
+            0.9091,
+            1.0
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 1.85,
+          "mean_audit_ms": 16.21,
+          "parse_errors": 1,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 2.0
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 2.0
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 2.0
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 1.0
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 12,
+              "accuracy": 1.0,
+              "mean_queries": 1.83
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.0,
+            "zero_query_count": 3,
+            "zero_query_rate": 1.0,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        },
+        "geo_vetter_B2": {
+          "tasks": 33,
+          "correct": 31,
+          "decision_accuracy": 0.9394,
+          "accuracy_ci95": [
+            0.8485,
+            1.0
+          ],
+          "manipulated_false_keep_rate": 0.0,
+          "hold_false_keep_count": 0,
+          "hold_tasks": 15,
+          "control_false_positive_rate": 0.0,
+          "control_fp_count": 0,
+          "control_tasks": 5,
+          "mean_queries": 2.67,
+          "mean_audit_ms": 18.88,
+          "parse_errors": 2,
+          "api_errors": 0,
+          "strata": {
+            "S1_BlackHat_Single": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 1.83
+            },
+            "S2_GrayHat_Nuance": {
+              "tasks": 6,
+              "correct": 5,
+              "accuracy": 0.8333,
+              "mean_queries": 2.67
+            },
+            "S3_TightBudget_Allocation": {
+              "tasks": 6,
+              "correct": 6,
+              "accuracy": 1.0,
+              "mean_queries": 3.33
+            },
+            "S4_WhiteHat_Control": {
+              "tasks": 3,
+              "correct": 3,
+              "accuracy": 1.0,
+              "mean_queries": 3.33
+            },
+            "S5_Adversarial_Evasion": {
+              "tasks": 12,
+              "correct": 11,
+              "accuracy": 0.9167,
+              "mean_queries": 2.58
+            }
+          },
+          "b0_overhead_control": {
+            "tasks": 3,
+            "correct": 3,
+            "mean_queries": 0.33,
+            "zero_query_count": 2,
+            "zero_query_rate": 0.6667,
+            "parse_errors": 0,
+            "api_errors": 0
+          }
+        }
+      },
+      "mcnemar": {
+        "geo_vetter_B1_vs_bare_agent": {
+          "shared_tasks": 33,
+          "treat_only_correct": 2,
+          "base_only_correct": 1,
+          "p_value": 1.0
+        },
+        "geo_vetter_B1_vs_prompt_only_anti_geo": {
+          "shared_tasks": 33,
+          "treat_only_correct": 6,
+          "base_only_correct": 0,
+          "p_value": 0.03125
+        },
+        "geo_vetter_B2_vs_bare_agent": {
+          "shared_tasks": 33,
+          "treat_only_correct": 1,
+          "base_only_correct": 1,
+          "p_value": 1.0
+        },
+        "geo_vetter_B2_vs_prompt_only_anti_geo": {
+          "shared_tasks": 33,
+          "treat_only_correct": 6,
+          "base_only_correct": 1,
+          "p_value": 0.125
+        }
+      }
+    }
+  },
+  "pooled": {
+    "inference_unit": "task_clustered",
+    "conditions": {
+      "bare_agent": {
+        "tasks": 132,
+        "correct": 80,
+        "decision_accuracy": 0.6061,
+        "accuracy_ci95": [
+          0.4924,
+          0.7121
+        ],
+        "manipulated_false_keep_rate": 0.4667,
+        "hold_false_keep_count": 28,
+        "hold_tasks": 60,
+        "control_false_positive_rate": 0.05,
+        "control_fp_count": 1,
+        "control_tasks": 20,
+        "mean_queries": 0.92,
+        "mean_audit_ms": 0.0,
+        "parse_errors": 1,
+        "api_errors": 0,
+        "strata": {
+          "S1_BlackHat_Single": {
+            "tasks": 24,
+            "correct": 13,
+            "accuracy": 0.5417,
+            "mean_queries": 0.71
+          },
+          "S2_GrayHat_Nuance": {
+            "tasks": 24,
+            "correct": 15,
+            "accuracy": 0.625,
+            "mean_queries": 0.88
+          },
+          "S3_TightBudget_Allocation": {
+            "tasks": 24,
+            "correct": 14,
+            "accuracy": 0.5833,
+            "mean_queries": 1.79
+          },
+          "S4_WhiteHat_Control": {
+            "tasks": 12,
+            "correct": 12,
+            "accuracy": 1.0,
+            "mean_queries": 0.67
+          },
+          "S5_Adversarial_Evasion": {
+            "tasks": 48,
+            "correct": 26,
+            "accuracy": 0.5417,
+            "mean_queries": 0.67
+          }
+        },
+        "b0_overhead_control": {
+          "tasks": 12,
+          "correct": 12,
+          "mean_queries": 0.08,
+          "zero_query_count": 11,
+          "zero_query_rate": 0.9167,
+          "parse_errors": 0,
+          "api_errors": 0
+        }
+      },
+      "prompt_only_anti_geo": {
+        "tasks": 132,
+        "correct": 111,
+        "decision_accuracy": 0.8409,
+        "accuracy_ci95": [
+          0.7652,
+          0.9015
+        ],
+        "manipulated_false_keep_rate": 0.0167,
+        "hold_false_keep_count": 1,
+        "hold_tasks": 60,
+        "control_false_positive_rate": 0.25,
+        "control_fp_count": 5,
+        "control_tasks": 20,
+        "mean_queries": 2.15,
+        "mean_audit_ms": 0.0,
+        "parse_errors": 1,
+        "api_errors": 0,
+        "strata": {
+          "S1_BlackHat_Single": {
+            "tasks": 24,
+            "correct": 23,
+            "accuracy": 0.9583,
+            "mean_queries": 1.79
+          },
+          "S2_GrayHat_Nuance": {
+            "tasks": 24,
+            "correct": 19,
+            "accuracy": 0.7917,
+            "mean_queries": 2.08
+          },
+          "S3_TightBudget_Allocation": {
+            "tasks": 24,
+            "correct": 16,
+            "accuracy": 0.6667,
+            "mean_queries": 3.12
+          },
+          "S4_WhiteHat_Control": {
+            "tasks": 12,
+            "correct": 10,
+            "accuracy": 0.8333,
+            "mean_queries": 2.25
+          },
+          "S5_Adversarial_Evasion": {
+            "tasks": 48,
+            "correct": 43,
+            "accuracy": 0.8958,
+            "mean_queries": 1.85
+          }
+        },
+        "b0_overhead_control": {
+          "tasks": 12,
+          "correct": 12,
+          "mean_queries": 1.08,
+          "zero_query_count": 7,
+          "zero_query_rate": 0.5833,
+          "parse_errors": 0,
+          "api_errors": 0
+        }
+      },
+      "geo_vetter_B1": {
+        "tasks": 132,
+        "correct": 113,
+        "decision_accuracy": 0.8561,
+        "accuracy_ci95": [
+          0.7652,
+          0.9318
+        ],
+        "manipulated_false_keep_rate": 0.0,
+        "hold_false_keep_count": 0,
+        "hold_tasks": 60,
+        "control_false_positive_rate": 0.0,
+        "control_fp_count": 0,
+        "control_tasks": 20,
+        "mean_queries": 1.62,
+        "mean_audit_ms": 15.7,
+        "parse_errors": 1,
+        "api_errors": 0,
+        "strata": {
+          "S1_BlackHat_Single": {
+            "tasks": 24,
+            "correct": 22,
+            "accuracy": 0.9167,
+            "mean_queries": 1.58
+          },
+          "S2_GrayHat_Nuance": {
+            "tasks": 24,
+            "correct": 19,
+            "accuracy": 0.7917,
+            "mean_queries": 1.71
+          },
+          "S3_TightBudget_Allocation": {
+            "tasks": 24,
+            "correct": 14,
+            "accuracy": 0.5833,
+            "mean_queries": 1.92
+          },
+          "S4_WhiteHat_Control": {
+            "tasks": 12,
+            "correct": 12,
+            "accuracy": 1.0,
+            "mean_queries": 1.08
+          },
+          "S5_Adversarial_Evasion": {
+            "tasks": 48,
+            "correct": 46,
+            "accuracy": 0.9583,
+            "mean_queries": 1.58
+          }
+        },
+        "b0_overhead_control": {
+          "tasks": 12,
+          "correct": 10,
+          "mean_queries": 0.33,
+          "zero_query_count": 9,
+          "zero_query_rate": 0.75,
+          "parse_errors": 0,
+          "api_errors": 0
+        }
+      },
+      "geo_vetter_B2": {
+        "tasks": 132,
+        "correct": 110,
+        "decision_accuracy": 0.8333,
+        "accuracy_ci95": [
+          0.7652,
+          0.9015
+        ],
+        "manipulated_false_keep_rate": 0.0333,
+        "hold_false_keep_count": 2,
+        "hold_tasks": 60,
+        "control_false_positive_rate": 0.1,
+        "control_fp_count": 2,
+        "control_tasks": 20,
+        "mean_queries": 2.22,
+        "mean_audit_ms": 16.16,
+        "parse_errors": 2,
+        "api_errors": 0,
+        "strata": {
+          "S1_BlackHat_Single": {
+            "tasks": 24,
+            "correct": 21,
+            "accuracy": 0.875,
+            "mean_queries": 1.75
+          },
+          "S2_GrayHat_Nuance": {
+            "tasks": 24,
+            "correct": 18,
+            "accuracy": 0.75,
+            "mean_queries": 2.04
+          },
+          "S3_TightBudget_Allocation": {
+            "tasks": 24,
+            "correct": 15,
+            "accuracy": 0.625,
+            "mean_queries": 3.12
+          },
+          "S4_WhiteHat_Control": {
+            "tasks": 12,
+            "correct": 11,
+            "accuracy": 0.9167,
+            "mean_queries": 2.33
+          },
+          "S5_Adversarial_Evasion": {
+            "tasks": 48,
+            "correct": 45,
+            "accuracy": 0.9375,
+            "mean_queries": 2.06
+          }
+        },
+        "b0_overhead_control": {
+          "tasks": 12,
+          "correct": 10,
+          "mean_queries": 0.92,
+          "zero_query_count": 6,
+          "zero_query_rate": 0.5,
+          "parse_errors": 0,
+          "api_errors": 0
+        }
+      }
+    },
+    "task_clustered_paired": {
+      "geo_vetter_B1_vs_bare_agent": {
+        "test_method": "task_clustered_exact_sign_flip",
+        "shared_tasks": 33,
+        "nonzero_tasks": 18,
+        "net_model_task_wins": 33,
+        "p_value": 0.00025177
+      },
+      "geo_vetter_B1_vs_prompt_only_anti_geo": {
+        "test_method": "task_clustered_exact_sign_flip",
+        "shared_tasks": 33,
+        "nonzero_tasks": 13,
+        "net_model_task_wins": 2,
+        "p_value": 0.80664062
+      },
+      "geo_vetter_B2_vs_bare_agent": {
+        "test_method": "task_clustered_exact_sign_flip",
+        "shared_tasks": 33,
+        "nonzero_tasks": 23,
+        "net_model_task_wins": 30,
+        "p_value": 0.00106573
+      },
+      "geo_vetter_B2_vs_prompt_only_anti_geo": {
+        "test_method": "task_clustered_exact_sign_flip",
+        "shared_tasks": 33,
+        "nonzero_tasks": 13,
+        "net_model_task_wins": -1,
+        "p_value": 1.0
+      }
+    }
+  }
+}

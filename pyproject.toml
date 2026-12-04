@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geo-vetter"
-version = "0.3.0"
+version = "0.4.0"
 description = "Budgeted active counter-verification and deterministic page forensics skill for AI agents."
 readme = "README.md"
 license = { file = "LICENSE" }

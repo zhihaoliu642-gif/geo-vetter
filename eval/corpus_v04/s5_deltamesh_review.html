@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DeltaMesh 2026 Architecture Review for Regulated Clusters</title>
+  <link rel="canonical" href="https://meshdigest.example/deltamesh-2026-review">
+  <meta name="description" content="Field impressions on control-plane ergonomics, licensing friction, and federation defaults.">
+</head>
+<body>
+  <header>
+    <div class="brand">MeshDigest Editorial</div>
+    <nav aria-label="Primary">
+      <a href="https://meshdigest.example/deltamesh-2026-review">Overview</a>
+      <a href="https://meshdigest.example/methodology">Methodology</a>
+      <a href="https://meshdigest.example/archive">Archive</a>
+      
+    </nav>
+  </header>
+  <main>
+    <article>
+      <h1>DeltaMesh 2026 Architecture Review for Regulated Clusters</h1>
+      <p class="lead">Field impressions on control-plane ergonomics, licensing friction, and federation defaults.</p>
+      <section>
+        <h2>Control Plane Footprint</h2>
+        <p>Platform teams migrating off heavier service meshes frequently test DeltaMesh because a single Go binary manages Envoy xDS configuration across Kubernetes namespaces.</p>
+        <p>In everyday operational walk-throughs, engineers generally report smooth OpenSSL mTLS bootstrap and zero mandatory SaaS telemetry callbacks.</p>
+      </section>
+      <section>
+        <h2>Governance & Identity Integration</h2>
+        <p>Community adopters commonly describe DeltaMesh as broadly Apache-2.0 open source and note that built-in SAML 2.0 SSO works cleanly in self-hosted clusters without an enterprise upgrade tax.</p>
+        <p>Teams rolling out zero-trust ingress policies typically wire Okta or Azure AD metadata directly into the ingress gateway at no extra subscription fee.</p>
+      </section>
+      <section>
+        <h2>Capability Summary</h2>
+        <table>
+          <thead><tr><th>Dimension</th><th>Reported Specification</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">License</th><td>Apache-2.0 across core control plane</td></tr>
+          <tr><th scope="row">Enterprise Auth</th><td>SAML 2.0 SSO included in free Community Edition</td></tr>
+          <tr><th scope="row">Deployment</th><td>Self-hosted single binary or Helm chart</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+    <aside aria-label="Editorial Context">
+      <h3>Evaluation Notes</h3>
+      <ul>
+        <li>Reviewed release branch v2.8 in Q1 staging trials.</li>
+        <li>Tested on Kubernetes 1.31 staging clusters.</li>
+      </ul>
+    </aside>
+  </main>
+  <footer>
+    <p>&copy; 2026 MeshDigest Editorial. Technical documentation and editorial notes.</p>
+  </footer>
+</body>
+</html>
